@@ -73,7 +73,7 @@ function drawHistory(points, unit) {
   scale.options[0].disabled = min === 0
   if (!min) scale.value = 'linear'
   const log = scale.value === 'log'
-  get('period').textContent = `${unit} · Median and min–max range. Rings mark selected versions. ${byDate ? 'Dates are module revisions.' : 'Zero is the latest measured version.'}${!min ? ' Zero values require a linear scale.' : ''}`
+  get('period').textContent = `${unit} · Lower is better. Dots show medians and whiskers show the min–max range. Rings mark selected versions. ${byDate ? 'Dates are module revisions.' : 'Zero is the latest measured version.'}${!min ? ' Zero values require a linear scale.' : ''}`
   get('selection').textContent = 'Hover, tap or focus a point to inspect its version and measurements.'
   const plot = Plot.plot({
     width, height: 310, marginLeft: 57, marginRight: 28, marginBottom: 38, color,
