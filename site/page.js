@@ -1,14 +1,15 @@
 import * as Plot from '@observablehq/plot'
 import { drawGallery, scaleLabel, valueAxis } from './graphs.js'
 
-const { run, revisions, metrics, workloads } = DATA
+const { run, revisions, metrics, workloads, zod } = DATA
 const get = id => document.getElementById(id)
 const format = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 const date = value => new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const names = { zog: 'Zog', validator: 'validator', ozzo: 'Ozzo', govalidator: 'govalidator' }
-const colors = { zog: '#3262da', validator: '#008369', ozzo: '#da651d', govalidator: '#8e51c7' }
+const names = { zog: 'Zog', parse: 'Zog Parse', validator: 'validator', ozzo: 'Ozzo', govalidator: 'govalidator' }
+const colors = { zog: '#3262da', parse: '#b03165', validator: '#008369', ozzo: '#da651d', govalidator: '#8e51c7' }
 const schema = get('schema')
 const errors = get('errors')
+const mode = get('mode')
 const baseline = get('baseline')
 const inspector = get('inspect')
 const metricLabels = ['Time', 'Memory', 'Allocations']
@@ -18,14 +19,25 @@ const axis = get('axis')
 const scale = get('scale')
 const galleryScale = get('gallery-scale')
 for (const menu of [scale, galleryScale]) {
-  for (const mode of ['Auto', 'Linear', 'Log']) menu.add(new Option(mode, mode.toLowerCase()))
+  for (const label of ['Auto', 'Linear', 'Log']) menu.add(new Option(label, label.toLowerCase()))
 }
 const view = get('view')
 const chart = get('chart')
 const gallery = get('gallery')
-const sizes = [...new Set(workloads.map(w => w.fields))]
+const scenarios = {
+  string: ['String', 'One string between 3 and 10 characters.'],
+  slice: ['Slice', 'Ten strings between 2 and 10 characters. The invalid input has nine short strings.'],
+  single: ['Single field', 'One string in a typed struct. Ozzo builds the field rule on each call.'],
+  simple: ['Mixed struct', 'A string of 5 to 10 characters and an integer from 5 to 10.'],
+  complex: ['Nested struct', 'Nested fields, length and range checks, an email, a URL and a color choice.'],
+  rules: ['Ten rules', 'Ten minimum lengths from 1 to 10 on the same string. Libraries can stop on the first failure.'],
+  flat: ['Flat form', 'Zog uses Validate on a 12-field struct. Zog Parse reads the same input from a map.'],
+  create: ['Build schema', 'Zog builds the nested schema and validates the input on every call.'],
+}
 const errorLabel = n => n === 0 ? 'No errors' : n === 1 ? '1 error' : `${n} errors`
-for (const size of sizes) schema.add(new Option(size ? `${size} field${size === 1 ? '' : 's'}` : 'String', size))
+const sizes = new Set(workloads.filter(w => w.fields).map(w => w.fields))
+for (const size of sizes) schema.add(new Option(`${size} field${size === 1 ? '' : 's'}`, size))
+for (const [key, [name]] of Object.entries(scenarios)) schema.add(new Option(name, key))
 schema.value = '10'
 const buttons = metrics.map((key, i) => {
   const button = document.createElement('button')
@@ -38,16 +50,32 @@ const buttons = metrics.map((key, i) => {
   return button
 })
 
-function updateErrors() {
-  const previous = Number(errors.value)
-  const available = workloads.filter(w => w.fields === Number(schema.value))
-  errors.replaceChildren(...available.map(w => new Option(errorLabel(w.errors), w.errors)))
-  errors.value = Math.min(previous, available.at(-1).errors)
+function updateInputs() {
+  const previous = errors.value === 'invalid' ? 1 : Number(errors.value) || 0
+  get('description').textContent = scenarios[schema.value]?.[1] ?? 'Each field contains a string between 3 and 10 characters. Invalid fields contain a single character.'
+  const available = workloads.filter(w => String(w.fields ?? w.scenario) === schema.value)
+  mode.hidden = !available.some(w => w.mode === 'parallel')
+  if (mode.hidden) mode.value = 'serial'
+  const inputs = available.filter(w => w.mode === mode.value)
+  errors.replaceChildren(...inputs.map(w => w.fields
+    ? new Option(errorLabel(w.errors), w.errors)
+    : new Option(w.input === 'valid' ? 'Valid' : 'Invalid', w.input)))
+  if (inputs[0].fields) errors.value = Math.min(previous, inputs.at(-1).errors)
+  else errors.value = previous ? 'invalid' : 'valid'
+  view.options.length = 1
 }
-schema.onchange = updateErrors
-updateErrors()
+schema.onchange = updateInputs
+updateInputs()
 
-const rows = Object.entries(Object.groupBy(revisions, r => r.library)).map(([key, releases]) => {
+// Show Parse alongside Validate on the same flat-form inputs.
+const series = Object.groupBy(revisions, r => r.library)
+const libraryCount = Object.keys(series).length
+series.parse = series.zog.map(r => ({
+  ...r, library: 'parse',
+  results: Object.fromEntries(workloads.filter(w => w.scenario === 'parse')
+    .map(w => [w.key.replace('/parse/', '/flat/'), r.results[w.key]])),
+}))
+const rows = Object.entries(series).map(([key, releases]) => {
   const name = names[key]
   const toggle = document.createElement('label')
   const checkbox = document.createElement('input')
@@ -76,7 +104,7 @@ const rows = Object.entries(Object.groupBy(revisions, r => r.library)).map(([key
   }
   select.selectedIndex = 0
   get('rows').append(row)
-  return { key, checkbox, row, select, option, releases }
+  return { key, checkbox, toggle, row, select, option, releases }
 })
 const color = { domain: Object.values(names), range: Object.values(colors) }
 
@@ -115,7 +143,7 @@ function drawHistory(points, metricName) {
     plot.querySelector('.inspected')?.classList.remove('inspected')
     dots[index].classList.add('inspected')
     get('selection').style.setProperty('--series', colors[p.library])
-    get('revision').textContent = `Revision date · ${date(p.revision)}`
+    get('revision').textContent = `Revision date · ${date(p.revision)}${dates.length > 1 ? ` · Measured ${date(p.measured)}` : ''}`
     get('median').textContent = format(p.median)
     get('unit').textContent = unit
     get('min').textContent = format(p.min)
@@ -133,12 +161,19 @@ function drawHistory(points, metricName) {
 }
 
 function render() {
-  const workload = workloads.find(w => w.fields === Number(schema.value) && w.errors === Number(errors.value))
-  const visible = rows.filter(row => row.checkbox.checked)
+  const workload = workloads.find(w => w.mode === mode.value &&
+    String(w.fields ?? w.scenario) === schema.value && String(w.errors ?? w.input) === errors.value)
+  const available = rows.filter(r => r.releases[0].results[workload.key])
+  if (!available.some(r => r.checkbox.checked)) available[0].checkbox.checked = true
+  const visible = available.filter(r => r.checkbox.checked)
   for (const row of rows) {
-    row.row.hidden = row.option.disabled = !row.checkbox.checked
+    row.toggle.hidden = !available.includes(row)
+    row.row.hidden = row.option.disabled = row.option.hidden = !visible.includes(row)
     row.checkbox.disabled = visible.length === 1 && row.checkbox.checked
   }
+  const reference = zod.results[workload.key]?.['ns/op']
+  get('reference').hidden = !reference
+  if (reference) get('reference').textContent = `JavaScript reference · Zod ${zod.version} safeParse · ${format(reference.median)} ns/op (median)`
   if (!visible.some(row => row.key === baseline.value)) baseline.value = visible[0].key
   const points = visible.flatMap(({ releases, select }) => releases.map(r => ({
     ...r, ...r.results[workload.key][unit], selected: r.version === select.value,
@@ -177,7 +212,7 @@ function render() {
   }
   if (focused !== document.activeElement) focused.focus({ preventScroll: true })
   get('comparison').textContent = `Ranked by median ${metricName} · Lower is better${base.median ? '' : ' · No ratios for a zero baseline'}`
-  get('latest').disabled = rows.every(row => row.select.selectedIndex === 0)
+  get('latest').disabled = available.every(row => row.select.selectedIndex === 0)
   drawHistory(points, metricName)
   drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, mode: galleryScale.value })
 }
@@ -192,10 +227,11 @@ get('about').onclick = event => {
   get('method').scrollIntoView()
   get('method').querySelector('summary').focus()
 }
-get('scope').textContent = `Compare ${revisions.length} versions of ${rows.length} libraries on the same validation workload.`
-get('measured').textContent = `Measured ${date(run.measured)}`
+get('scope').textContent = `Compare ${revisions.length} versions of ${libraryCount} Go libraries on shared workloads.`
+const dates = [...new Set([...revisions, zod].map(r => r.measured))].sort()
+get('measured').textContent = dates.length === 1 ? `Measured ${date(dates[0])}` : `Last measured ${date(dates.at(-1))}`
 get('sample-count').textContent = `Median of ${run.samples} samples`
-get('environment').textContent = `${run.go} on ${run.goos}/${run.goarch}, ${run.cpu}. GOMAXPROCS=${run.gomaxprocs}, ${run.samples} samples of ${run.benchtime} per input and revision.`
+get('environment').textContent = `${run.go} on ${run.goos}/${run.goarch}, ${run.cpu}. GOMAXPROCS=${run.gomaxprocs.serial} for serial and ${run.gomaxprocs.parallel} for parallel runs. Node.js ${run.node} for Zod. Each input has ${run.samples} samples targeting ${run.durationMs} ms each.`
 document.addEventListener('change', event => {
   if (event.target !== inspector) render()
 })

@@ -119,18 +119,20 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
 
   const structs = workloads.filter(w => w.fields > 0)
   const valid = structs.filter(w => w.errors === 0)
-  const scaling = chosen.flatMap(p => structs.filter(w => w.errors === errors)
-    .map(w => ({ ...p, fields: w.fields, value: metric(p, w) })))
-  graph('Schema size', `${unit} by field count · ${errorLabel(errors)} · structs only`, series(scaling, 'fields'))
+  if (fields) {
+    const scaling = chosen.flatMap(p => structs.filter(w => w.errors === errors)
+      .map(w => ({ ...p, fields: w.fields, value: metric(p, w) })))
+    graph('Schema size', `${unit} by field count · ${errorLabel(errors)} · structs only`, series(scaling, 'fields'))
 
-  const failures = chosen.flatMap(p => workloads.filter(w => w.fields === fields)
-    .map(w => ({ ...p, errors: w.errors, value: metric(p, w) })))
-  graph('Error count', `${unit} by number of errors · ${fields ? fields + (fields === 1 ? ' field' : ' fields') : 'single string'}`, series(failures, 'errors'))
+    const failures = chosen.flatMap(p => workloads.filter(w => w.fields === fields)
+      .map(w => ({ ...p, errors: w.errors, value: metric(p, w) })))
+    graph('Error count', `${unit} by number of errors · ${fields} field${fields === 1 ? '' : 's'}`, series(failures, 'errors'))
 
-  const firstError = chosen.flatMap(p => valid.map(w => ({
-    ...p, fields: w.fields, value: metric(p, structs.find(s => s.fields === w.fields && s.errors === 1)) - metric(p, w),
-  })))
-  graph('First error overhead', `Change in ${unit} from zero to one error by field count`, series(firstError, 'fields'))
+    const firstError = chosen.flatMap(p => valid.map(w => ({
+      ...p, fields: w.fields, value: metric(p, structs.find(s => s.fields === w.fields && s.errors === 1)) - metric(p, w),
+    })))
+    graph('First error overhead', `Change in ${unit} from zero to one error by field count`, series(firstError, 'fields'))
+  }
 
   const tradeoffs = points.map(p => ({
     ...p, time: p.results[key]['ns/op'].median, memory: p.results[key]['B/op'].median,
@@ -157,20 +159,22 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     ],
   })
 
-  const perField = chosen.flatMap(p => valid.map(w => ({
-    ...p, fields: w.fields, value: metric(p, w) / w.fields,
-  })))
-  const peak = Math.max(...perField.map(p => p.value)) || 1
-  graph('Cost per field', `Median ${unit} divided by field count · no errors`, {
-    marginLeft: 88, marginRight: 0, x: { type: 'band', label: null }, y: byName,
-    color: { type: 'sqrt', range: ['#f4f6f5', '#21312d'], domain: [0, peak] },
-    marks: [
-      Plot.cell(perField, { x: 'fields', y: 'name', fill: 'value', inset: 1 }),
-      Plot.text(perField, { x: 'fields', y: 'name', text: p => compact(p.value),
-        fill: p => p.value > 0.35 * peak ? 'white' : '#101815',
-        title: p => `${title(p)} · ${p.fields} fields\n${format(p.value)} ${unit} per field` }),
-    ],
-  })
+  if (fields) {
+    const perField = chosen.flatMap(p => valid.map(w => ({
+      ...p, fields: w.fields, value: metric(p, w) / w.fields,
+    })))
+    const peak = Math.max(...perField.map(p => p.value)) || 1
+    graph('Cost per field', `Median ${unit} divided by field count · no errors`, {
+      marginLeft: 88, marginRight: 0, x: { type: 'band', label: null }, y: byName,
+      color: { type: 'sqrt', range: ['#f4f6f5', '#21312d'], domain: [0, peak] },
+      marks: [
+        Plot.cell(perField, { x: 'fields', y: 'name', fill: 'value', inset: 1 }),
+        Plot.text(perField, { x: 'fields', y: 'name', text: p => compact(p.value),
+          fill: p => p.value > 0.35 * peak ? 'white' : '#101815',
+          title: p => `${title(p)} · ${p.fields} fields\n${format(p.value)} ${unit} per field` }),
+      ],
+    })
+  }
 
   const changes = chosen.flatMap(p => {
     const previous = points.find(other => other.library === p.library && other.back === p.back + 1)
@@ -190,10 +194,13 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     ],
   })
 
-  const extremes = chosen.flatMap(p => workloads.filter(w => w.fields === fields && (w.errors === 0 || w.errors === (fields || 1)))
-    .map(w => ({ ...p, outcome: w.errors ? 'All invalid' : 'All valid', value: metric(p, w) })))
-  graph('All valid vs all invalid', `${unit} when every field passes or every field fails`, {
-    x: { type: 'point', domain: ['All valid', 'All invalid'], label: null }, y: axis(extremes, 'value'),
+  const pair = fields
+    ? workloads.filter(w => w.fields === fields && (w.errors === 0 || w.errors === fields))
+    : workloads.filter(w => w.scenario === workload.scenario && w.mode === workload.mode)
+  const outcomes = fields ? ['All valid', 'All invalid'] : ['Valid', 'Invalid']
+  const extremes = chosen.flatMap(p => pair.map((w, i) => ({ ...p, outcome: outcomes[i], value: metric(p, w) })))
+  graph(fields ? 'All valid vs all invalid' : 'Valid vs invalid', `${unit} by input`, {
+    x: { type: 'point', domain: outcomes, label: null }, y: axis(extremes, 'value'),
     marks: [
       Plot.lineY(extremes, { x: 'outcome', y: 'value', stroke: 'name' }),
       Plot.dot(extremes, { x: 'outcome', y: 'value', fill: 'name', r: 5,

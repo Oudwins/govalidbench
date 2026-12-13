@@ -1,0 +1,100 @@
+{
+  "sizes": [1, 5, 10, 25],
+  "valid": {
+    "string": "test",
+    "slice": [
+      "val1",
+      "val2",
+      "val3",
+      "val4",
+      "val5",
+      "val6",
+      "val7",
+      "val8",
+      "val9",
+      "val10"
+    ],
+    "single": {
+      "field": "test"
+    },
+    "simple": {
+      "string": "good val",
+      "int": 6
+    },
+    "complex": {
+      "blankTag": "blank",
+      "len": "0123456789",
+      "min": ">=1",
+      "max": "<= 10",
+      "minMax": "1 <= 10",
+      "email": "zog@gmail.com",
+      "url": "https://zog.dev/",
+      "int": 5,
+      "color": "red",
+      "sub": {
+        "test": "123456"
+      },
+      "subIgnore": {},
+      "anonymous": {
+        "a": "1234567"
+      }
+    },
+    "rules": "1234567890111",
+    "flat": {
+      "id": "123e4567-e89b-42d3-a456-426614174000",
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "age": 25,
+      "isbn": "0198534531",
+      "address": "123 Main St",
+      "city": "New York",
+      "state": "NY",
+      "zipCode": "10001",
+      "country": "USA",
+      "website": "https://www.example.com",
+      "createdAt": "2021-01-01"
+    }
+  },
+  "invalid": {
+    "string": "t",
+    "slice": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "valid10"
+    ],
+    "single": {
+      "field": "t"
+    },
+    "simple": {
+      "string": "bad",
+      "int": 1
+    },
+    "complex": {
+      "blankTag": "blank",
+      "len": "1",
+      "min": "",
+      "max": "<= 10 -> so more than 10",
+      "minMax": "1 <= 10 -> so more than 10",
+      "email": "zog@.com",
+      "url": "Not url",
+      "int": 0,
+      "sub": {
+        "test": "0"
+      },
+      "subIgnore": {},
+      "anonymous": {
+        "a": "0"
+      },
+      "color": ""
+    },
+    "rules": "x",
+    "flat": {}
+  }
+}

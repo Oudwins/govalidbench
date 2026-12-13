@@ -44,6 +44,7 @@ button:enabled:hover, select:hover { border-color: #899791 }
 #libraries { flex-wrap: wrap; gap: 18px; font-size: 13px }
 #libraries label { gap: 6px; font-weight: 560; cursor: pointer }
 #libraries label:has(input:not(:checked)) { color: var(--muted) }
+#libraries label[hidden] { display: none }
 input { accent-color: var(--series); cursor: pointer; margin: 0; width: 16px; height: 16px }
 .segments { margin-left: auto; background: #eff2f0; border-radius: 24px; padding: 4px; display: flex }
 .segments button { border: none; border-radius: 22px; padding: 7px 15px; background: transparent; color: var(--muted) }
@@ -53,6 +54,8 @@ input { accent-color: var(--series); cursor: pointer; margin: 0; width: 16px; he
 .note, figcaption { font-size: 13px; margin-top: 4px }
 .controls label, .axes label { color: var(--muted); font-size: 13px }
 .controls select, .axes select { color: var(--ink) }
+#description { margin: -5px 0 15px }
+#reference { margin-top: 14px }
 table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: right; table-layout: fixed; font-size: 14px }
 th, td { padding: 12px 16px; border-bottom: 1px solid var(--line) }
 th { font-weight: 600 }
@@ -107,7 +110,7 @@ details { border-block: 1px solid var(--line); padding: 22px 0; margin-top: 40px
 summary { cursor: pointer; font-weight: 600; font-size: 16px }
 details p { margin: 14px 0; max-width: 78ch }
 footer { padding: 24px 0 40px; font-size: 13px }
-@media (max-width: 1120px) {
+@media (max-width: 1210px) {
   .filters { flex-wrap: wrap; gap: 10px }
   #libraries { order: 3; width: 100% }
   :root { scroll-padding-top: 125px }
@@ -175,6 +178,8 @@ footer { padding: 24px 0 40px; font-size: 13px }
   :root { scroll-padding-top: 155px }
   .filters .controls, .segments { width: 100% }
   .filters .controls select, .segments button { flex: 1 }
+  .filters .controls #schema { flex: 1.55 }
+  .filters .controls select { padding-inline: 6px 19px; background-position: right 5px center }
   #explore .axes { width: 100% }
   .axes label { flex-shrink: 0; gap: 6px }
   .segments { order: 4 }

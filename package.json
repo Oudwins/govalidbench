@@ -5,7 +5,7 @@
   "description": "This repo aims to benchmark the performance of popular validation libraries in Golang. The repo is still quite barebones but we will add more tests and libraries as we go.",
   "main": "index.js",
   "scripts": {
-    "measure": "node site/measure.js",
+    "measure": "node benchmarks/measure.js",
     "build": "node site/build.js"
   },
   "author": "",
@@ -14,7 +14,6 @@
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@observablehq/plot": "^0.6.19",
-    "benny": "^3.7.1",
     "esbuild": "^0.28.2",
     "zod": "^3.24.4"
   }

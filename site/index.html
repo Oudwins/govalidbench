@@ -28,14 +28,15 @@
       </div>
       <div class="source">
         <span id="measured"></span>
-        <a href="results.txt" download>Raw results ↓</a>
+        <a href="results.json" download>Download JSON ↓</a>
       </div>
     </div>
-    <noscript>Enable JavaScript to compare results or <a href="results.txt">read the raw measurements</a>.</noscript>
+    <noscript>Enable JavaScript to compare results or <a href="results.json">read the raw measurements</a>.</noscript>
     <div class="filters">
       <div class="controls">
-        <select id="schema" aria-label="Schema size"></select>
-        <select id="errors" aria-label="Error count"></select>
+        <select id="schema" aria-label="Workload"></select>
+        <select id="errors" aria-label="Input or error count"></select>
+        <select id="mode" aria-label="Execution mode"><option value="serial">Serial</option><option value="parallel">Parallel</option></select>
       </div>
       <div id="libraries" role="group" aria-label="Libraries shown in all charts"></div>
       <div class="segments" id="metric" role="group" aria-label="Rank and chart by"></div>
@@ -51,6 +52,7 @@
           <button id="latest">Reset versions</button>
         </div>
       </div>
+      <p id="description" class="note"></p>
       <table aria-label="Median results by version">
         <thead><tr>
           <th>Library</th><th class="version">Version</th>
@@ -61,6 +63,7 @@
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
+      <p id="reference" class="note" hidden></p>
       <template id="row">
         <tr>
           <th scope="row"><a></a></th><td class="version"><select></select></td>
@@ -113,11 +116,13 @@
     <details id="method">
       <summary>Methodology and machine</summary>
       <p id="environment"></p>
-      <p>Each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
+      <p>In the field-count benchmarks, each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
+      <p>The named scenarios use shared valid and invalid inputs. The runner checks each outcome before timing. The flat form compares validation of a typed struct with Zog Parse from a map. Build schema includes building the nested Zog schema on each call. Other Zog scenarios reuse schemas and return issues to the pool on failure, except for flat forms and the field-count benchmarks.</p>
       <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
-      <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. All versions were benchmarked serially on the same machine. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
+      <p>Zod runs safeParse in Node.js for the six shared serial scenarios. Its time is shown separately because the runtime and operation differ. The JSON download includes individual samples from both runtimes.</p>
+      <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. Versions ran one at a time on the same machine. Parallel tests measure aggregate throughput across workers. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
       <p>Auto uses a log scale when the largest nonzero magnitude is at least 6 times the smallest. Choose Linear to compare absolute differences or Log to compare ratios. Log uses a symmetric log scale for axes that include zero or negative changes. All-zero results stay linear. Throughput uses linear bars in Auto and Linear, and dots in Log.</p>
-      <a href="https://github.com/Oudwins/govalidbench/tree/master/site/testdata">Benchmark source ↗</a>
+      <a href="https://github.com/Oudwins/govalidbench/tree/master/benchmarks">Benchmark source ↗</a>
     </details>
     <footer><span>GoValidBench</span><a href="#top">Back to top ↑</a></footer>
   </main>
