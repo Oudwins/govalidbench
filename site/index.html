@@ -108,7 +108,7 @@
         </div>
         <div class="axes">
           <select id="gallery-scale" aria-label="Tradeoff chart scales">
-            <option value="auto">Auto scale</option>
+            <option value="auto">Log scale (auto)</option>
             <option value="linear">Linear scale</option>
           </select>
           <select id="view" aria-label="Chart to expand"><option value="all">All charts</option></select>
@@ -122,7 +122,7 @@
       <p>Each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
       <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
       <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. All versions were benchmarked serially on the same machine. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
-      <p>Auto scale spreads out widely separated values. A log axis shows equal ratios at equal distances. A symmetric log axis also shows zero and negative changes by using a nearly linear scale around zero. Select Linear scale to compare absolute differences.</p>
+      <p>In the tradeoff charts, Log scale (auto) keeps an axis linear until the largest nonzero magnitude is at least 6 times the smallest. A log axis shows equal ratios at equal distances. Axes that include zero or negative changes use a symmetric log scale instead. Throughput always uses a linear scale. Select Linear scale to compare absolute differences.</p>
       <a href="https://github.com/Oudwins/govalidbench/tree/master/site/testdata">Benchmark source ↗</a>
     </details>
     <footer><span>GoValidBench</span><a href="#top">Back to top ↑</a></footer>
