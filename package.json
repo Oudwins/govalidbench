@@ -5,12 +5,15 @@
   "description": "This repo aims to benchmark the performance of popular validation libraries in Golang. The repo is still quite barebones but we will add more tests and libraries as we go.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "measure": "node site/measure.js",
+    "build": "node site/build.js"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@observablehq/plot": "^0.6.19",
     "benny": "^3.7.1",
+    "esbuild": "^0.28.2",
     "zod": "^3.24.4"
   }
 }

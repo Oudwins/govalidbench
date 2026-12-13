@@ -1,0 +1,580 @@
+measured: 2026-12-13
+samples: 10
+benchtime: 300ms
+gomaxprocs: 1
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.17.2
+revision: 2025-03-03
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 2678086	       133.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2729084	       131.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2727734	       132.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2698530	       132.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2712597	       132.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2643160	       133.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2676699	       132.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2742262	       133.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2713730	       132.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 2682753	       132.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  264229	      1379 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  311433	      1373 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  325435	      1349 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  324900	      1340 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  328476	      1341 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  324693	      1346 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  323503	      1365 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  325446	      1267 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  341660	      1187 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  419977	       973.3 ns/op	     208 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.818s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.18.4
+revision: 2025-03-16
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 4969471	        69.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5394303	        69.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5359336	        67.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5451180	        66.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5439156	        66.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5199396	        71.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5423696	        67.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5424319	        66.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5395100	        66.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5458609	        66.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  542406	       650.7 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  676740	       653.3 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  678147	       655.4 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  668047	       666.1 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  659364	       719.5 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  655015	       680.7 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  666147	       666.8 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  647575	       673.0 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  671905	       675.0 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  666139	       676.5 ns/op	     192 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	8.033s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.19.2
+revision: 2025-04-18
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 2678773	       141.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2425948	       146.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2423743	       154.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2203468	       160.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2376544	       156.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2293034	       171.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2311926	       157.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2270098	       160.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2345817	       154.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2194842	       155.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkStringLength/Invalid       	  623637	       768.2 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  476882	       765.6 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  477108	       767.9 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  624286	       774.2 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  497221	       951.3 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  514808	       862.0 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  637893	       782.6 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  570044	       951.2 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  558735	       836.8 ns/op	     256 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	  587014	       859.4 ns/op	     256 B/op	       5 allocs/op
+PASS
+ok  	stringcheck	8.294s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.20.0
+revision: 2025-04-26
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 3776737	        81.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4491105	        76.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4951752	        72.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4602954	        75.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5067244	        72.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5003476	        72.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5022903	        71.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 5016728	        72.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4984508	        72.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4292929	        74.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  525312	       681.7 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  651224	       681.5 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  665580	       713.6 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  651982	       668.9 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  587871	       686.4 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  642513	       663.5 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  660954	       661.3 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  671214	       690.0 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  639270	       687.3 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  616513	       753.0 ns/op	     192 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.846s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.21.10
+revision: 2025-12-12
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 4904635	        74.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4828128	        74.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4432380	        75.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4895821	        75.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4833742	        74.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4818698	        75.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4622289	        75.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4936008	        74.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4672773	        75.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4965438	        82.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  511035	       706.6 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  617206	       715.1 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  622304	       753.5 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  615997	       720.7 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  584300	       739.3 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  630504	       708.3 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  624446	       701.2 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  630133	       705.9 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  630558	       724.3 ns/op	     192 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  571092	       731.7 ns/op	     192 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.998s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.22.2
+revision: 2026-04-25
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 4435552	        84.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4288106	        88.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4464321	        78.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4639435	        82.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4698999	        77.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4709768	        77.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4661308	        79.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4615339	        77.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4694539	        77.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4622599	        76.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  515925	       646.2 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  673714	       650.7 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  691382	       662.5 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  691178	       651.6 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  686731	       663.5 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  680716	       670.1 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  514063	       796.0 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  674570	       718.7 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  669183	       681.1 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  608011	       715.9 ns/op	     208 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	8.056s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.23.0
+revision: 2026-08-30
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 4757130	        75.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4736839	        76.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4755250	        75.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4856716	        74.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4863981	        76.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4779650	        74.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4765825	        76.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4843308	        78.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4748446	        76.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4812007	        75.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  536930	       716.8 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  650509	       694.4 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  662908	       698.7 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  594339	       676.3 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  668307	       667.4 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  662108	       692.1 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  657908	       758.3 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  575376	       688.7 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  546090	       724.1 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  521190	       974.7 ns/op	     208 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	8.055s
+
+library: zog
+module: github.com/Oudwins/zog
+version: v0.24.0
+revision: 2026-12-13
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 4928944	        73.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4801875	        75.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4881672	        74.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4484067	        76.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4852939	        75.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4776039	        75.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4863705	        75.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4597552	        80.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4433571	        83.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Valid         	 4310559	        82.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStringLength/Invalid       	  510661	       708.8 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  677584	       705.9 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  658647	       720.4 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  660724	       690.3 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  619291	       719.5 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  631446	       658.5 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  680322	       705.2 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  518541	       853.1 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  649246	       666.2 ns/op	     208 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	  675666	       661.8 ns/op	     208 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	8.066s
+
+library: validator
+module: github.com/go-playground/validator/v10
+version: v10.24.0
+revision: 2025-01-13
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 2604048	       138.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2820559	       125.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2866680	       118.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2994193	       110.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3096990	       110.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3014210	       112.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3459150	       135.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2733786	       124.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2789276	       123.2 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2783634	       116.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Invalid       	 1431697	       249.1 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1505508	       238.9 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1472613	       242.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1456034	       255.6 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1491634	       244.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1000000	       315.3 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1302823	       267.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1499572	       240.4 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1363368	       282.4 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1304514	       270.9 ns/op	     200 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.133s
+
+library: validator
+module: github.com/go-playground/validator/v10
+version: v10.26.0
+revision: 2025-03-28
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 3258076	       110.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2914935	       120.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2859972	       116.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2900230	       115.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2993380	       116.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2881622	       119.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2872652	       118.5 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2838823	       121.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2925901	       111.5 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3150846	       107.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Invalid       	 1486435	       241.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1447987	       246.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1505892	       238.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1484853	       242.0 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1525186	       236.5 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1511868	       237.9 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1521573	       237.6 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1520943	       237.5 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1472898	       244.2 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1491196	       240.7 ns/op	     200 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.040s
+
+library: validator
+module: github.com/go-playground/validator/v10
+version: v10.28.0
+revision: 2025-10-05
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 3241435	       125.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2741884	       124.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3029368	       117.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2529379	       131.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2822601	       119.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2894611	       120.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2983456	       114.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2949258	       118.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3100026	       116.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3159285	       119.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Invalid       	 1463816	       245.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1483393	       242.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1483465	       242.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1499383	       242.0 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1391682	       258.4 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1453140	       246.6 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1474928	       243.3 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1474249	       258.0 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1104838	       311.1 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1418000	       255.1 ns/op	     200 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.177s
+
+library: validator
+module: github.com/go-playground/validator/v10
+version: v10.29.0
+revision: 2025-12-10
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 3181737	       128.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2741642	       133.3 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2127834	       178.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2683521	       147.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2830358	       127.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2789035	       128.2 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2863596	       143.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2778550	       141.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2951964	       124.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 3134499	       116.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Invalid       	 1431624	       251.5 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1367487	       257.4 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1475672	       243.2 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1455438	       249.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1474994	       244.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1454298	       249.5 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1420813	       250.6 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1480404	       244.3 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1451785	       246.9 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1475534	       244.1 ns/op	     200 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.418s
+
+library: validator
+module: github.com/go-playground/validator/v10
+version: v10.30.6
+revision: 2026-10-29
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 2862519	       133.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2730166	       135.5 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2528490	       135.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2653296	       135.5 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2297215	       140.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2534604	       132.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2703052	       136.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2496685	       131.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2680248	       131.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Valid         	 2536086	       136.6 ns/op	      16 B/op	       1 allocs/op
+BenchmarkStringLength/Invalid       	 1444438	       250.6 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1441015	       250.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1354563	       264.7 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1405629	       262.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1384527	       258.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1331626	       268.1 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1358722	       262.9 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1383446	       259.1 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1407805	       256.1 ns/op	     200 B/op	       4 allocs/op
+BenchmarkStringLength/Invalid       	 1416370	       253.3 ns/op	     200 B/op	       4 allocs/op
+PASS
+ok  	stringcheck	7.125s
+
+library: ozzo
+module: github.com/go-ozzo/ozzo-validation/v4
+version: v4.3.0
+revision: 2020-10-19
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 1111912	       323.8 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       350.1 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       317.9 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       317.9 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       326.4 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       371.0 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       324.3 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       320.5 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       334.7 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	  914146	       347.1 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Invalid       	 1369036	       263.8 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1297976	       275.9 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1336844	       269.6 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1321688	       272.0 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1219735	       295.3 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1331598	       270.6 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1250977	       286.2 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1319444	       272.6 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1000000	       302.9 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1309924	       273.7 ns/op	     448 B/op	       5 allocs/op
+PASS
+ok  	stringcheck	6.892s
+
+library: ozzo
+module: github.com/go-ozzo/ozzo-validation/v4
+version: v4.4.0
+revision: 2026-08-04
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 1132434	       313.8 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       324.4 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       323.0 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       329.2 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       333.5 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       330.7 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       330.2 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       345.5 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       347.9 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       350.7 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Invalid       	 1269877	       279.5 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1322733	       272.8 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1290267	       282.2 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1287634	       279.9 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1319649	       272.5 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1323160	       270.9 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1337226	       269.6 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1334899	       269.8 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1314190	       274.1 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1321381	       272.0 ns/op	     448 B/op	       5 allocs/op
+PASS
+ok  	stringcheck	6.981s
+
+library: ozzo
+module: github.com/go-ozzo/ozzo-validation/v4
+version: v4.5.0
+revision: 2026-10-27
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 1154068	       310.2 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       321.8 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       323.1 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       334.1 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       322.3 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       326.6 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       319.7 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       338.7 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       325.5 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Valid         	 1000000	       324.9 ns/op	     464 B/op	       6 allocs/op
+BenchmarkStringLength/Invalid       	 1357890	       264.1 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1330401	       271.2 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1318168	       272.6 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1298000	       282.5 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1271511	       283.4 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1297640	       277.5 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1317843	       272.1 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1308441	       274.0 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1341285	       268.6 ns/op	     448 B/op	       5 allocs/op
+BenchmarkStringLength/Invalid       	 1289298	       277.2 ns/op	     448 B/op	       5 allocs/op
+PASS
+ok  	stringcheck	6.906s
+
+library: govalidator
+module: github.com/asaskevich/govalidator
+version: v0.0.0-20200108200545-475eaeb16496
+revision: 2020-01-08
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 1275706	       281.7 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1327243	       271.0 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1327610	       272.8 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1332690	       271.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1331493	       271.4 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1321096	       270.4 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1281104	       280.3 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1281508	       280.9 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1294004	       279.0 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1239306	       289.2 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1312684	       291.9 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1206762	       295.4 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1203032	       296.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1270444	       286.9 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1172912	       297.2 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1217540	       291.3 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1322859	       272.0 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1265625	       281.1 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1369147	       262.1 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1357623	       263.8 ns/op	      32 B/op	       2 allocs/op
+PASS
+ok  	stringcheck	7.217s
+
+library: govalidator
+module: github.com/asaskevich/govalidator
+version: v0.0.0-20230301143203-a9d515a09cc2
+revision: 2023-03-01
+go: go1.26.10
+goos: linux
+goarch: amd64
+pkg: stringcheck
+cpu: AMD Ryzen 5 PRO 5650U with Radeon Graphics
+BenchmarkStringLength/Valid         	 1422968	       255.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1399713	       259.2 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1396113	       255.9 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1405210	       256.1 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1377001	       263.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1393182	       273.9 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1339744	       269.2 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1363192	       264.4 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1358055	       262.7 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Valid         	 1379286	       260.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1399540	       255.7 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1380482	       258.3 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1386024	       257.9 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1391185	       255.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1391185	       254.2 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1435951	       254.1 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1414026	       257.6 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1381778	       257.6 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1383316	       257.5 ns/op	      32 B/op	       2 allocs/op
+BenchmarkStringLength/Invalid       	 1390172	       254.7 ns/op	      32 B/op	       2 allocs/op
+PASS
+ok  	stringcheck	7.217s

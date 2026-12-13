@@ -1,0 +1,93 @@
+:root {
+  --ink: #142b3d;
+  --muted: #52677b;
+  --line: #dfe7ee;
+  --blue: #2454c3;
+  --range: #7796b2;
+  --teal: #02776f;
+  font: 16px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+body { max-width: 970px; margin: auto; padding: 0 32px 42px }
+header, header strong, nav, .heading, .controls, .legend, footer, label {
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+}
+header { padding: 22px 0; border-bottom: 1px solid var(--line); font-size: 14px }
+header strong { font-size: 18px; gap: 9px; letter-spacing: -.6px }
+header svg, a { color: var(--blue) }
+a { text-decoration: none }
+a:hover, summary:hover { text-decoration: underline }
+h1, h2, p { margin: 0 }
+h1 { margin-top: 36px; font-size: clamp(26px, 4.5vw, 40px); line-height: 1.16; letter-spacing: -.045em }
+h2 { font-size: 23px; letter-spacing: -.03em }
+p { color: var(--muted); margin-top: 8px }
+select, button {
+  min-width: 0; padding: 8px 10px; border: 1px solid #bdccda; border-radius: 6px;
+  background: white; color: var(--ink); cursor: pointer; font: inherit; font-weight: 500;
+}
+button { color: var(--blue); min-width: 96px; margin-left: auto }
+button:hover, select:hover { border-color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+.controls { justify-content: start; gap: 24px; margin: 26px 0; font-size: 15px }
+label { gap: 9px; font-weight: 600 }
+.grid {
+  display: grid; grid-template-columns: 110px 150px 1fr 80px 80px 42px;
+  gap: 16px; align-items: center; text-align: right; font-size: 15px;
+}
+.grid > :nth-child(-n+3) { text-align: left }
+.grid > :last-child { justify-self: center }
+.headings, .note, footer { font-size: 14px; color: var(--muted) }
+.headings { padding-bottom: 8px }
+.row { border-top: 1px solid var(--line); min-height: 61px }
+.row select { padding: 6px; font-size: 14px }
+.row a { font-weight: 600; color: var(--ink) }
+.track { background: #eff4f9; height: 15px; overflow: hidden }
+.track div { height: 100%; background: var(--blue) }
+.row span { color: var(--muted); font-size: 14px }
+.row:has(input:checked) .track div { background: var(--teal) }
+.row:has(input:checked) span { color: var(--teal); font-weight: 600 }
+input { cursor: pointer; width: 18px; height: 18px; accent-color: var(--teal) }
+.heading { margin: 30px 0 14px; padding-top: 24px; border-top: 1px solid var(--line) }
+.legend { flex-wrap: wrap; gap: 6px }
+.legend i { display: inline-block; background: var(--blue); border-radius: 50%; width: 10px; height: 10px; margin-right: 5px }
+.legend i + i { border-radius: 0; width: 3px; height: 15px; vertical-align: middle; background: var(--range); margin-left: 12px }
+#chart { margin-top: 10px; color: var(--muted) }
+#selection { text-align: center; color: var(--ink); margin-bottom: 24px }
+details { padding: 16px 0; border-top: 1px solid var(--line); font-size: 15px }
+summary { cursor: pointer; font-weight: 600 }
+details p { margin: 12px 0; max-width: 78ch }
+table { width: 100%; text-align: right; margin-top: 12px; border-collapse: collapse }
+td, th { padding: 6px 0 }
+tr > :first-child { text-align: left }
+footer { border-top: 1px solid var(--line); padding-top: 20px; flex-wrap: wrap }
+@media (max-width: 760px) {
+  body { padding: 0 16px 24px }
+  .controls { flex-wrap: wrap; gap: 12px; font-size: 14px }
+  .grid { grid-template-columns: 1fr 1.3fr 70px 65px 36px; gap: 9px; font-size: 14px }
+  .headings span:nth-child(3) { display: none }
+  .track { grid-row: 2; grid-column: 1 / -1; height: 9px }
+  .row { padding: 12px 0 }
+  .note, footer { font-size: 13px }
+}
+@media (max-width: 545px) {
+  header { gap: 5px; font-size: 12px }
+  header strong { gap: 5px; font-size: 15px }
+  header svg { width: 20px }
+  nav { gap: 10px }
+  h1 { margin-top: 24px }
+  h2 { font-size: 19px }
+  .controls { display: grid; grid-template-columns: 1fr 1.32fr; margin: 18px 0 }
+  label { display: grid; gap: 4px; min-width: 0; justify-content: stretch; grid-template-columns: minmax(0, 1fr) }
+  select { padding: 8px 4px; font-size: 13px }
+  button { grid-column: span 2; padding: 5px; width: 100% }
+  .grid { grid-template-columns: 1fr 68px 58px 30px; column-gap: 5px; font-size: 13px }
+  .headings span:nth-child(2) { display: none }
+  .row select { grid-row: 2; grid-column: 1; padding: 4px; width: 100%; max-width: 140px; font-size: 12px }
+  .row span { font-size: 12px }
+  .track { grid-row: 3 }
+  .heading { gap: 6px }
+  .legend { font-size: 12px }
+  table { font-size: 12px; overflow-wrap: anywhere }
+}
