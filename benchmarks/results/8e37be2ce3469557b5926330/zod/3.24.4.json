@@ -1,0 +1,566 @@
+{
+  "library": "zod",
+  "version": "3.24.4",
+  "environment": {
+    "go": "go1.26.10",
+    "goos": "linux",
+    "goarch": "amd64",
+    "cpu": "AMD Ryzen 5 PRO 5650U with Radeon Graphics",
+    "node": "v24.22.3",
+    "workers": 1
+  },
+  "results": {
+    "serial/complex/invalid": {
+      "fingerprint": "350960f6a8fa63bf4c3855de",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 3700,
+          "ns/op": 13753.621621636321
+        },
+        {
+          "iterations": 3200,
+          "ns/op": 15900.225937512005
+        },
+        {
+          "iterations": 3600,
+          "ns/op": 13919.781388896
+        },
+        {
+          "iterations": 3200,
+          "ns/op": 15762.978750026377
+        },
+        {
+          "iterations": 3900,
+          "ns/op": 12889.793846153249
+        },
+        {
+          "iterations": 3500,
+          "ns/op": 15783.924571438027
+        },
+        {
+          "iterations": 3700,
+          "ns/op": 13766.481081067861
+        },
+        {
+          "iterations": 3700,
+          "ns/op": 13564.045135139462
+        },
+        {
+          "iterations": 3600,
+          "ns/op": 16050.012222226036
+        },
+        {
+          "iterations": 3600,
+          "ns/op": 14160.728611103776
+        }
+      ]
+    },
+    "serial/complex/valid": {
+      "fingerprint": "e8d8be19547a0a88e4d0d9db",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 18900,
+          "ns/op": 2651.508783067887
+        },
+        {
+          "iterations": 19100,
+          "ns/op": 2620.828429319901
+        },
+        {
+          "iterations": 19100,
+          "ns/op": 2630.204502621139
+        },
+        {
+          "iterations": 17000,
+          "ns/op": 2941.240235293448
+        },
+        {
+          "iterations": 19000,
+          "ns/op": 2640.863052630601
+        },
+        {
+          "iterations": 18800,
+          "ns/op": 2668.2408510625582
+        },
+        {
+          "iterations": 19900,
+          "ns/op": 2523.226130656645
+        },
+        {
+          "iterations": 19600,
+          "ns/op": 2562.1424489820906
+        },
+        {
+          "iterations": 19700,
+          "ns/op": 2542.93700507582
+        },
+        {
+          "iterations": 19500,
+          "ns/op": 2565.2890769251358
+        }
+      ]
+    },
+    "serial/rules/invalid": {
+      "fingerprint": "8b658f45ef9a78c19083cc88",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 9300,
+          "ns/op": 5518.5924731169935
+        },
+        {
+          "iterations": 9800,
+          "ns/op": 5904.070102046624
+        },
+        {
+          "iterations": 10100,
+          "ns/op": 5070.115940594622
+        },
+        {
+          "iterations": 11300,
+          "ns/op": 4442.452566370583
+        },
+        {
+          "iterations": 10600,
+          "ns/op": 4717.29471697472
+        },
+        {
+          "iterations": 9900,
+          "ns/op": 5080.450606059678
+        },
+        {
+          "iterations": 11200,
+          "ns/op": 4471.66169643294
+        },
+        {
+          "iterations": 12200,
+          "ns/op": 4115.429590169921
+        },
+        {
+          "iterations": 9300,
+          "ns/op": 5379.988602149771
+        },
+        {
+          "iterations": 11500,
+          "ns/op": 4348.558173909702
+        }
+      ]
+    },
+    "serial/rules/valid": {
+      "fingerprint": "890887d4e9afa1c39eedae6b",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 377800,
+          "ns/op": 132.36619640018964
+        },
+        {
+          "iterations": 364400,
+          "ns/op": 137.22926454444013
+        },
+        {
+          "iterations": 340900,
+          "ns/op": 146.69307714895595
+        },
+        {
+          "iterations": 374800,
+          "ns/op": 133.41321504805057
+        },
+        {
+          "iterations": 348200,
+          "ns/op": 143.5968150487833
+        },
+        {
+          "iterations": 357100,
+          "ns/op": 140.0283141976686
+        },
+        {
+          "iterations": 370200,
+          "ns/op": 135.0922744462306
+        },
+        {
+          "iterations": 360000,
+          "ns/op": 138.91407222221864
+        },
+        {
+          "iterations": 364200,
+          "ns/op": 137.3132454693079
+        },
+        {
+          "iterations": 369400,
+          "ns/op": 135.37614780723237
+        }
+      ]
+    },
+    "serial/simple/invalid": {
+      "fingerprint": "14fc2ab1f42420709b09bbe3",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 21500,
+          "ns/op": 2326.8262325612786
+        },
+        {
+          "iterations": 18900,
+          "ns/op": 2651.069100531035
+        },
+        {
+          "iterations": 22000,
+          "ns/op": 2472.362045452676
+        },
+        {
+          "iterations": 23700,
+          "ns/op": 2259.945696203101
+        },
+        {
+          "iterations": 23500,
+          "ns/op": 2374.6677872358246
+        },
+        {
+          "iterations": 23500,
+          "ns/op": 2230.110595745847
+        },
+        {
+          "iterations": 23600,
+          "ns/op": 2269.92389830954
+        },
+        {
+          "iterations": 25300,
+          "ns/op": 1981.7476679861782
+        },
+        {
+          "iterations": 19700,
+          "ns/op": 2543.2240101508796
+        },
+        {
+          "iterations": 19100,
+          "ns/op": 2622.363089007223
+        }
+      ]
+    },
+    "serial/simple/valid": {
+      "fingerprint": "90f955c7c41e30742f3f1a6a",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 128200,
+          "ns/op": 390.19606084262807
+        },
+        {
+          "iterations": 125600,
+          "ns/op": 398.286146496995
+        },
+        {
+          "iterations": 130500,
+          "ns/op": 383.3666283528452
+        },
+        {
+          "iterations": 133400,
+          "ns/op": 374.82697901007407
+        },
+        {
+          "iterations": 131000,
+          "ns/op": 381.8554503812974
+        },
+        {
+          "iterations": 122500,
+          "ns/op": 408.180073469079
+        },
+        {
+          "iterations": 119500,
+          "ns/op": 418.662619246092
+        },
+        {
+          "iterations": 129200,
+          "ns/op": 387.05605263144196
+        },
+        {
+          "iterations": 131500,
+          "ns/op": 380.48950570348666
+        },
+        {
+          "iterations": 128500,
+          "ns/op": 389.16941634234377
+        }
+      ]
+    },
+    "serial/single/invalid": {
+      "fingerprint": "66e5967d4ae94279c4f6a910",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 26400,
+          "ns/op": 1896.0535606090684
+        },
+        {
+          "iterations": 33500,
+          "ns/op": 1750.750656715775
+        },
+        {
+          "iterations": 33500,
+          "ns/op": 1492.8222686580534
+        },
+        {
+          "iterations": 27400,
+          "ns/op": 1826.6074817515503
+        },
+        {
+          "iterations": 35800,
+          "ns/op": 1485.4595810077387
+        },
+        {
+          "iterations": 37200,
+          "ns/op": 1452.9730107538874
+        },
+        {
+          "iterations": 36900,
+          "ns/op": 1497.6875067733954
+        },
+        {
+          "iterations": 36900,
+          "ns/op": 1541.2860433602589
+        },
+        {
+          "iterations": 41300,
+          "ns/op": 1463.5369249396297
+        },
+        {
+          "iterations": 37100,
+          "ns/op": 1477.3042318053454
+        }
+      ]
+    },
+    "serial/single/valid": {
+      "fingerprint": "d967204a624b1baf33e51bc7",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 113700,
+          "ns/op": 453.5315919078955
+        },
+        {
+          "iterations": 118200,
+          "ns/op": 423.2688832479685
+        },
+        {
+          "iterations": 159500,
+          "ns/op": 313.59090909090327
+        },
+        {
+          "iterations": 221600,
+          "ns/op": 225.72019404367316
+        },
+        {
+          "iterations": 230000,
+          "ns/op": 218.40132173940378
+        },
+        {
+          "iterations": 220500,
+          "ns/op": 226.78452154173772
+        },
+        {
+          "iterations": 171600,
+          "ns/op": 291.4406818181433
+        },
+        {
+          "iterations": 226400,
+          "ns/op": 220.8735777389928
+        },
+        {
+          "iterations": 218700,
+          "ns/op": 228.81028806600358
+        },
+        {
+          "iterations": 214300,
+          "ns/op": 233.31901539915435
+        }
+      ]
+    },
+    "serial/slice/invalid": {
+      "fingerprint": "1c28e70111ea2b84d3052085",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 6700,
+          "ns/op": 7493.458059703264
+        },
+        {
+          "iterations": 9700,
+          "ns/op": 5184.591649491436
+        },
+        {
+          "iterations": 7200,
+          "ns/op": 7674.778472234418
+        },
+        {
+          "iterations": 9000,
+          "ns/op": 5578.09111109883
+        },
+        {
+          "iterations": 8300,
+          "ns/op": 6864.343373489241
+        },
+        {
+          "iterations": 8400,
+          "ns/op": 5986.636547618435
+        },
+        {
+          "iterations": 9400,
+          "ns/op": 5344.600744676736
+        },
+        {
+          "iterations": 7200,
+          "ns/op": 7033.9173611137085
+        },
+        {
+          "iterations": 9200,
+          "ns/op": 5446.330217388965
+        },
+        {
+          "iterations": 8200,
+          "ns/op": 7257.232804876388
+        }
+      ]
+    },
+    "serial/slice/valid": {
+      "fingerprint": "ce18e915060f3c5bbc88d84e",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 74500,
+          "ns/op": 671.6113691265076
+        },
+        {
+          "iterations": 83100,
+          "ns/op": 602.1341756919218
+        },
+        {
+          "iterations": 86700,
+          "ns/op": 576.9614302182641
+        },
+        {
+          "iterations": 86300,
+          "ns/op": 579.4488644264617
+        },
+        {
+          "iterations": 86700,
+          "ns/op": 577.2656747413909
+        },
+        {
+          "iterations": 84400,
+          "ns/op": 592.5253554500013
+        },
+        {
+          "iterations": 81600,
+          "ns/op": 612.9258700978015
+        },
+        {
+          "iterations": 87200,
+          "ns/op": 573.8037385323101
+        },
+        {
+          "iterations": 86900,
+          "ns/op": 575.8802071350366
+        },
+        {
+          "iterations": 86700,
+          "ns/op": 577.2360207605892
+        }
+      ]
+    },
+    "serial/string/invalid": {
+      "fingerprint": "5dc6fc575cb5f98fdcee02d3",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 26900,
+          "ns/op": 2086.352936804059
+        },
+        {
+          "iterations": 28000,
+          "ns/op": 1788.7304999998637
+        },
+        {
+          "iterations": 27100,
+          "ns/op": 1845.0602952036938
+        },
+        {
+          "iterations": 35700,
+          "ns/op": 1401.1627450977983
+        },
+        {
+          "iterations": 43700,
+          "ns/op": 1145.3292448498794
+        },
+        {
+          "iterations": 43200,
+          "ns/op": 1158.4351620371713
+        },
+        {
+          "iterations": 48000,
+          "ns/op": 1165.6593749988435
+        },
+        {
+          "iterations": 52400,
+          "ns/op": 955.410667940377
+        },
+        {
+          "iterations": 44800,
+          "ns/op": 1116.793013394012
+        },
+        {
+          "iterations": 40200,
+          "ns/op": 1244.5956467684423
+        }
+      ]
+    },
+    "serial/string/valid": {
+      "fingerprint": "ff3656d26f0a3410abaf65bf",
+      "measured": "2026-12-13",
+      "samples": [
+        {
+          "iterations": 426100,
+          "ns/op": 117.77492372688047
+        },
+        {
+          "iterations": 421200,
+          "ns/op": 118.71596628680413
+        },
+        {
+          "iterations": 173700,
+          "ns/op": 291.2212262521501
+        },
+        {
+          "iterations": 326200,
+          "ns/op": 153.3883016552647
+        },
+        {
+          "iterations": 549200,
+          "ns/op": 91.04295884920738
+        },
+        {
+          "iterations": 450100,
+          "ns/op": 111.1021395244546
+        },
+        {
+          "iterations": 304200,
+          "ns/op": 164.36815581849012
+        },
+        {
+          "iterations": 311200,
+          "ns/op": 161.07287917758703
+        },
+        {
+          "iterations": 331400,
+          "ns/op": 151.30068497305402
+        },
+        {
+          "iterations": 505800,
+          "ns/op": 98.85457888499312
+        }
+      ]
+    }
+  }
+}

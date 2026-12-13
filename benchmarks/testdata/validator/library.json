@@ -1,0 +1,28 @@
+{
+  "module": "github.com/go-playground/validator/v10",
+  "versions": [
+    "v10.24.0",
+    "v10.26.0",
+    "v10.28.0",
+    "v10.29.0",
+    "v10.30.6"
+  ],
+  "adapters": [
+    {
+      "range": ">=10.24.0 <11.0.0",
+      "files": [
+        "adapter.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat"
+      ]
+    }
+  ]
+}

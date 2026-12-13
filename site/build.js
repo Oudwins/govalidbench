@@ -1,10 +1,9 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { metrics, validate } from '../benchmarks/suite.js'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
 const read = file => readFileSync(`site/${file}`, 'utf8')
-const data = JSON.parse(readFileSync('benchmarks/results.json', 'utf8'))
-validate(data)
+const metrics = ['ns/op', 'B/op', 'allocs/op']
+const data = JSON.parse(readFileSync('dist/results.json', 'utf8'))
 const { run, revisions, workloads, zod } = data
 
 function summarize(values) {
@@ -36,7 +35,5 @@ const fonts = ['inter', 'newsreader'].map(name => {
 const html = read('index.html')
   .replace('/* styles */', () => [...fonts, read('style.css')].join('\n'))
   .replace('/* script */', () => bundle.outputFiles[0].text)
-mkdirSync('dist', { recursive: true })
 writeFileSync('dist/index.html', html)
-copyFileSync('benchmarks/results.json', 'dist/results.json')
 console.log(`Built ${revisions.length} Go revisions and Zod, ${workloads.length} workloads, ${count} samples`)

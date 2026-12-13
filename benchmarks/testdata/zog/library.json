@@ -1,0 +1,53 @@
+{
+  "module": "github.com/Oudwins/zog",
+  "versions": [
+    "v0.17.2",
+    "v0.18.4",
+    "v0.19.2",
+    "v0.20.0",
+    "v0.21.10",
+    "v0.22.2",
+    "v0.23.0",
+    "v0.24.0"
+  ],
+  "adapters": [
+    {
+      "range": ">=0.17.0 <0.22.0",
+      "files": [
+        "adapter.go",
+        "map.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat",
+        "parse",
+        "create"
+      ]
+    },
+    {
+      "range": ">=0.22.0 <0.25.0",
+      "files": [
+        "adapter.go",
+        "list.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat",
+        "parse",
+        "create"
+      ]
+    }
+  ]
+}

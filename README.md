@@ -4,23 +4,49 @@
 
 The comparison starts with the newest measured release of each Go library. Choose a workload and input, then select versions, a baseline and a metric. The history chart and the other charts follow the library checkboxes. Select **Flat form** to compare Zog Validate and Zog Parse side by side.
 
-## Build or refresh
+## Build the website
 
-Use Node 24 and run `npm ci`. To view the checked-in results, run `npm run build` and open `dist/index.html`. GitHub Actions builds the same files for PRs and publishes them on pushes to `master`.
+Use Go 1.26 and Node 24. Run `npm ci` and `npm run build`, then open `dist/index.html`. The build reads the environment in [published.json](benchmarks/published.json), verifies its cached workloads, and merges them into `dist/results.json`. GitHub Actions runs the Go tests and builds the site on PRs. It publishes on pushes to `master`. CI does no performance measurements.
 
-To add versions, edit the [version list](benchmarks/suite.js) and run `npm run measure` (or `make bench`) on a quiet machine with Go 1.26. Run `npm run build` and commit the updated [snapshot](benchmarks/results.json). CI never times benchmarks on shared runners.
+## Measure
 
-### Caching
+The [Go CLI](cmd/bench) runs every configured version with missing or outdated data. `npm run measure` and `make bench` call the same command. Filters work together. Add `--refresh` to replace only the selected measurements, or use it alone to repeat the whole suite.
 
-- `npm run measure` uses the checked-in JSON as its cache. Each complete library and version is reused, including Zod. A missing or incomplete version runs on its own. A full cache hit leaves the file untouched and requires no Go invocation.
-- `npm run measure -- --refresh` explicitly remeasures every configured version. Use this after changing the fixtures or timing settings, or when moving to another machine. Without a snapshot the runner also starts from scratch.
-- Each version keeps its measurement date. Appending Go results requires matching Go, CPU, OS and architecture metadata. Changed fixture fingerprints or incompatible settings stop the run before the snapshot is replaced.
+```sh
+go run ./cmd/bench
+go run ./cmd/bench --library zog --version v0.24.0
+go run ./cmd/bench --workload complex
+go run ./cmd/bench --library zog --workload serial/parse/valid --refresh
+go run ./cmd/bench --build-workers 4 --workers 1
+npm run measure -- --workers 4
+```
 
-The [runner](benchmarks/measure.js) creates a temporary Go module per release with the shared [benchmark harness](benchmarks/testdata/suite_test.go) and that library’s adapter. This isolates dependency versions and avoids local replacements. Run the suite through the runner because each temporary module uses one adapter at a time. The [Zod reference](benchmarks/zod.js) uses the installed npm version. The runner replaces the JSON file only after all outcomes, versions and sample counts pass validation.
+- **Preparation** uses up to four concurrent jobs by default. Each Go release gets a temporary module with its exact dependency, the shared harness and its selected source files. The runner uses `go test -c`, verifies the resolved revision, then checks the selected outcomes with one iteration. Zod runs in a Node subprocess. All preparation finishes before timing begins. If one release fails to build or validate, the runner still measures and saves the others, reports the failures and exits with an error.
+- **Timing** defaults to one version at a time. Use `--workers 4` for faster exploratory runs. Concurrent versions compete for resources, so use one worker on a quiet machine for publication. This flag is independent of Go’s parallel workloads, which use four logical processors within one version.
+- **Caching** uses one JSON file per environment, library and version under [benchmarks/results](benchmarks/results). Each workload records a fingerprint, date and samples. A completed version is saved atomically. If interrupted, repeat the command to resume. A fully cached run leaves the files untouched.
+
+The environment contains CPU model, OS, architecture, Go and Node versions, and timing worker count. A different environment gets its own directory. Build concurrency does not affect the cache key. A changed adapter invalidates versions using its files. Changing a shared input invalidates cases using that input, including schema creation for nested structs and parsing for flat forms. A harness-wide change can invalidate all Go workloads.
+
+To inspect a different environment locally, complete the measurements for that environment and use the same worker count when exporting.
+
+```sh
+go run ./cmd/bench --workers 4 --local --export dist/results.json
+node site/build.js
+```
+
+To publish a new environment, copy the `environment` object from one of its per-version files into `benchmarks/published.json`. Run `npm run build` and commit the configuration with the complete set of results. The exporter rejects missing, stale or incompatible samples.
+
+## Add releases and handle API changes
+
+The [suite](benchmarks/suite.json) lists libraries, workloads and timing settings. Add a Go version to its `library.json`, for example [Zog](benchmarks/testdata/zog/library.json), then run `npm run measure` and `npm run build`. The Zod reference uses the version in `package-lock.json`.
+
+Every version must match exactly one semantic version range. A range selects the files compiled together and declares supported scenarios. It can override the library’s `module` for a new Go major version. For example, Zog before v0.22 uses `adapter.go` with `map.go`. From v0.22 the runner selects `list.go` instead. When an API changes, add a range and the source files needed for that API. Keep the old range and the shared benchmark inputs intact.
+
+An unsupported scenario is absent from that release’s results. The site labels unsupported versions, selects the newest compatible release and leaves gaps in history. A missing result for a declared capability fails the build.
 
 ## Workloads
 
-The [shared fixtures](benchmarks/testdata/inputs.json) cover valid and invalid inputs. Each Go revision runs separately. Serial benchmarks use one logical processor. Parallel benchmarks use Go’s `RunParallel` with four logical processors and report aggregate time per operation.
+The [shared fixtures](benchmarks/testdata/workloads/inputs.json) cover valid and invalid inputs. Serial benchmarks use one logical processor. Parallel benchmarks use Go’s `RunParallel` with four logical processors and report aggregate time per operation.
 
 | Workload | What is measured | Execution |
 | --- | --- | --- |
@@ -42,15 +68,15 @@ For named inputs the harness checks pass or fail before timing. Libraries differ
 
 The site builds from the same JSON it publishes at `results.json`. No browser or Go installation is needed to read it.
 
-- `run` records the machine, runtime versions, target duration in milliseconds, processor settings, sample count and SHA-256 fixture fingerprint.
+- `run` records the machine, runtime versions, target duration in milliseconds, processor settings, worker count and sample count.
 - `workloads` describes each key by scenario and execution mode, with either an input label or field and error counts.
-- `revisions` contains the Go library, module path, version, module revision date, measurement date and `results` keyed by workload. Each sample keeps its iteration count, `ns/op`, `B/op` and `allocs/op` together. Zog-only scenarios are absent for other libraries.
-- `zod` contains the JavaScript library version, measurement date and results with iterations and `ns/op`. Each batch includes 100 calls. A warmup sample is discarded.
+- `revisions` contains the Go library, module path, version, module revision date, capabilities and the `measured` dates and `results` keyed by workload. Each sample keeps its iteration count, `ns/op`, `B/op` and `allocs/op` together. Zog-only scenarios are absent for other libraries.
+- `zod` contains the JavaScript library version, measurement dates and results with iterations and `ns/op`. Each batch includes 100 calls. A warmup sample is discarded.
 
 For example, read every measured Go version’s serial timings for the valid nested struct with jq.
 
 ```sh
-jq '.revisions[] | {library, version, ns: [.results["serial/complex/valid"][]["ns/op"]]}' benchmarks/results.json
+jq '.revisions[] | {library, version, ns: [.results["serial/complex/valid"][]["ns/op"]]}' dist/results.json
 ```
 
 The site computes medians and observed ranges from the samples. Relative values divide the selected median by the baseline median. Revision dates come from Go module metadata. Small differences may be noise.

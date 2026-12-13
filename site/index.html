@@ -53,6 +53,7 @@
         </div>
       </div>
       <p id="description" class="note"></p>
+      <p id="availability" class="note" aria-live="polite" hidden></p>
       <table aria-label="Median results by version">
         <thead><tr>
           <th>Library</th><th class="version">Version</th>
@@ -120,7 +121,7 @@
       <p>The named scenarios use shared valid and invalid inputs. The runner checks each outcome before timing. The flat form compares validation of a typed struct with Zog Parse from a map. Build schema includes building the nested Zog schema on each call. Other Zog scenarios reuse schemas and return issues to the pool on failure, except for flat forms and the field-count benchmarks.</p>
       <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
       <p>Zod runs safeParse in Node.js for the six shared serial scenarios. Its time is shown separately because the runtime and operation differ. The JSON download includes individual samples from both runtimes.</p>
-      <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. Versions ran one at a time on the same machine. Parallel tests measure aggregate throughput across workers. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
+      <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. The chart leaves gaps where a version lacks support. Parallel tests measure aggregate throughput across workers. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
       <p>Auto uses a log scale when the largest nonzero magnitude is at least 6 times the smallest. Choose Linear to compare absolute differences or Log to compare ratios. Log uses a symmetric log scale for axes that include zero or negative changes. All-zero results stay linear. Throughput uses linear bars in Auto and Linear, and dots in Log.</p>
       <a href="https://github.com/Oudwins/govalidbench/tree/master/benchmarks">Benchmark source ↗</a>
     </details>

@@ -5,8 +5,8 @@
   "description": "This repo aims to benchmark the performance of popular validation libraries in Golang. The repo is still quite barebones but we will add more tests and libraries as we go.",
   "main": "index.js",
   "scripts": {
-    "measure": "node benchmarks/measure.js",
-    "build": "node site/build.js"
+    "measure": "go run ./cmd/bench",
+    "build": "go run ./cmd/bench --export dist/results.json && node site/build.js"
   },
   "author": "",
   "license": "ISC",

@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import pkg from 'zod/package.json' with { type: 'json' }
-import inputs from './testdata/inputs.json' with { type: 'json' }
-import { supports, workloads } from './suite.js'
+import inputs from '../workloads/inputs.json' with { type: 'json' }
+import { readFileSync } from 'node:fs'
 
-export const zodVersion = pkg.version
+const { version, workloads, run, check } = JSON.parse(readFileSync(0, 'utf8'))
+if (pkg.version !== version) throw new Error(`Expected Zod ${version}, installed ${pkg.version}`)
 
 const schemas = {
   string: z.string().min(3).max(10),
@@ -20,11 +21,12 @@ const schemas = {
   rules: z.string().min(1).min(2).min(3).min(4).min(5).min(6).min(7).min(8).min(9).min(10),
 }
 
-export function measureZod(run) {
+function measureZod() {
   const results = {}
-  for (const { scenario, input, key } of workloads.filter(w => supports('zod', w))) {
+  for (const { scenario, input, key } of workloads) {
     const parse = () => schemas[scenario].safeParse(inputs[input][scenario])
     if (parse().success !== (input === 'valid')) throw new Error(`Unexpected Zod result for ${key}`)
+    if (check) continue
     function sample() {
       let iterations = 0
       const start = performance.now()
@@ -39,5 +41,7 @@ export function measureZod(run) {
     sample() // Warm up before measuring.
     results[key] = Array.from({ length: run.samples }, sample)
   }
-  return { library: 'zod', version: zodVersion, results }
+  return results
 }
+
+console.log(JSON.stringify(measureZod()))

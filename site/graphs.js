@@ -180,7 +180,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     const previous = points.find(other => other.library === p.library && other.back === p.back + 1)
     return previous ? [{ ...p, value: p.median - previous.median }] : []
   })
-  graph('Change from previous version', `Change in ${unit} · First measured version has no prior value`, bars(changes, unit))
+  graph('Change from previous version', `Change in ${unit} · Requires a result for the immediately preceding version`, bars(changes, unit))
 
   graph('Best to worst version', `All versions · Median ${unit} · Filled dots mark selected versions`, {
     marginLeft: 92, x: axis(points, 'median'), y: byName,
