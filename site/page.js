@@ -1,116 +1,140 @@
 import * as Plot from '@observablehq/plot'
+import { drawGallery } from './graphs.js'
 
-const { run, revisions, metrics, inputs } = DATA
+const { run, revisions, metrics, workloads } = DATA
 const get = id => document.getElementById(id)
 const format = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 const date = value => new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const name = { zog: 'Zog', validator: 'validator', ozzo: 'Ozzo', govalidator: 'govalidator' }
-const label = version => version.startsWith('v0.0.0-') ? version.split('-').at(-1) : version
-const groups = Object.groupBy(revisions, r => r.library)
-const params = new URLSearchParams(location.hash.slice(1))
-const input = get('input')
+const names = { zog: 'Zog', validator: 'validator', ozzo: 'Ozzo', govalidator: 'govalidator' }
+const colors = { zog: '#2454c3', validator: '#00776a', ozzo: '#bd4e0d', govalidator: '#8842aa' }
+const schema = get('schema')
+const errors = get('errors')
 const metric = get('metric')
-const library = get('library')
+const axis = get('axis')
+const scale = get('scale')
+const view = get('view')
+const chart = get('chart')
+const gallery = get('gallery')
+const sizes = [...new Set(workloads.map(w => w.fields))]
+const errorLabel = n => n === 0 ? 'No errors' : n === 1 ? '1 error' : `${n} errors`
+for (const size of sizes) schema.add(new Option(size ? `${size} field${size === 1 ? '' : 's'}` : 'String', size))
+schema.value = '10'
+for (const [i, unit] of metrics.entries()) metric.add(new Option(['Time', 'Memory', 'Allocations'][i], unit))
 
-function options(select, values, labels, initial) {
-  for (const [i, value] of values.entries()) select.add(new Option(labels[i], value))
-  if (values.includes(initial)) select.value = initial
+function updateErrors() {
+  const previous = Number(errors.value)
+  const available = workloads.filter(w => w.fields === Number(schema.value))
+  errors.replaceChildren(...available.map(w => new Option(errorLabel(w.errors), w.errors)))
+  errors.value = Math.min(previous, available.at(-1).errors)
 }
+schema.onchange = updateErrors
+updateErrors()
 
-options(input, inputs, ['Valid “test”', 'Invalid “t”'], params.get('input'))
-options(metric, metrics, ['Time (ns/op)', 'Memory (B/op)', 'Allocations (allocs/op)'], params.get('metric'))
-const libraries = Object.keys(groups)
-options(library, libraries, libraries.map(key => name[key]), params.get('history'))
-const base = libraries.includes(params.get('base')) ? params.get('base') : libraries[0]
-const rows = libraries.map(key => {
-  const releases = groups[key].sort((a, b) => a.revision.localeCompare(b.revision))
-  const versions = releases.map(r => r.version).reverse()
+const rows = Object.entries(Object.groupBy(revisions, r => r.library)).map(([key, releases], index) => {
+  const name = names[key]
+  const toggle = document.createElement('label')
+  const checkbox = document.createElement('input')
+  checkbox.type = 'checkbox'
+  checkbox.checked = true
+  toggle.style.setProperty('--series', colors[key])
+  toggle.append(checkbox, name)
+  get('libraries').append(toggle)
+
   const row = get('row').content.firstElementChild.cloneNode(true)
   const [link, select, track, value, ratio, radio] = row.children
-  link.textContent = name[key]
+  row.style.setProperty('--series', colors[key])
+  link.textContent = name
   link.href = `https://pkg.go.dev/${releases[0].module}`
-  select.ariaLabel = `${name[key]} version`
-  options(select, versions, versions.map(label), params.get(key))
-  select.onchange = () => { library.value = key }
-  radio.ariaLabel = `Use ${name[key]} as baseline`
-  radio.checked = key === base
-  get('rows').append(row)
-  return { key, select, track, value, ratio, radio, releases }
-})
-
-function drawHistory() {
-  const { releases, select } = rows.find(row => row.key === library.value)
-  const points = releases.map(r => ({ ...r[input.value][metric.value], version: label(r.version), date: date(r.revision) }))
-  const selected = points.find(p => p.version === label(select.value))
-  const range = p => `${format(p.min)}–${format(p.max)}`
-  const unit = metric.value
-  get('period').textContent = `${points[0].date} – ${points.at(-1).date} · ${unit}`
-  get('selection').textContent = `${selected.version} on ${selected.date} · Median ${format(selected.median)} ${unit} · Range ${range(selected)}`
-  const chart = get('chart')
-  const width = chart.clientWidth
-  const rotate = width < points.length * 76
-  const top = Math.max(1, ...points.map(p => p.max))
-  chart.replaceChildren(Plot.plot({
-    width, height: rotate ? 260 : 215, marginLeft: 45, marginRight: 18, marginBottom: rotate ? 68 : 32,
-    style: { fontSize: '12px', background: 'transparent' },
-    ariaLabel: `${name[library.value]} median and sample range in ${unit} by revision`,
-    x: { type: 'point', domain: points.map(p => p.version), label: null, tickRotate: rotate ? -55 : 0, tickSize: 0, tickPadding: 12 },
-    y: { label: null, domain: [0, top * 1.06], grid: true, ticks: 5, tickSize: 0, tickPadding: 10 },
-    marks: [
-      Plot.ruleY([0], { strokeOpacity: 0.3 }),
-      Plot.ruleX(points, { x: 'version', y1: 'min', y2: 'max', stroke: 'var(--range)', strokeWidth: 3 }),
-      Plot.lineY(points, { x: 'version', y: 'median', stroke: 'var(--blue)', strokeWidth: 2.5 }),
-      Plot.dot([selected], { x: 'version', y: 'median', r: 9, stroke: 'var(--blue)' }),
-      Plot.dot(points, { x: 'version', y: 'median', r: 5, fill: 'var(--blue)', stroke: 'white', strokeWidth: 1.5,
-        title: p => `${p.version} · ${p.date}\n${format(p.median)} ${unit} (${range(p)})` }),
-    ],
-  }))
-  get('values').replaceChildren()
-  for (const point of points) {
-    const row = get('values').insertRow()
-    for (const text of [point.version, point.date, format(point.median), range(point)]) row.insertCell().textContent = text
+  select.ariaLabel = `${name} version`
+  releases.sort((a, b) => b.revision.localeCompare(a.revision))
+  for (const [back, release] of releases.entries()) {
+    const label = release.version.startsWith('v0.0.0-') ? release.version.split('-').at(-1) : release.version
+    const option = new Option(label, release.version)
+    option.title = `${release.version} · ${date(release.revision)}`
+    select.add(option)
+    Object.assign(release, { back, name, label, date: new Date(release.revision) })
   }
+  select.selectedIndex = 0
+  radio.ariaLabel = `Use ${name} as baseline`
+  radio.checked = index === 0
+  get('rows').append(row)
+  return { checkbox, row, select, track, value, ratio, radio, releases }
+})
+const color = { domain: Object.values(names), range: Object.values(colors) }
+
+function drawHistory(points, unit) {
+  const byDate = axis.value === 'date'
+  const x = byDate ? 'date' : 'back'
+  const width = chart.clientWidth
+  const describe = p => `${p.name} ${p.label} · ${date(p.revision)} · Median ${format(p.median)} ${unit} · Range ${format(p.min)}–${format(p.max)}`
+  const selected = points.filter(p => p.selected)
+  const min = Math.min(...points.map(p => p.min))
+  const max = Math.max(1, ...points.map(p => p.max))
+  scale.options[0].disabled = min === 0
+  if (!min) scale.value = 'linear'
+  const log = scale.value === 'log'
+  get('period').textContent = `${unit} · Median and min–max range. Rings mark selected versions. ${byDate ? 'Dates are module revisions.' : 'Zero is the latest measured version.'}${!min ? ' Zero values require a linear scale.' : ''}`
+  get('selection').textContent = 'Hover, tap or focus a point to inspect its version and measurements.'
+  const plot = Plot.plot({
+    width, height: 310, marginLeft: 57, marginRight: 28, marginBottom: 38, color,
+    style: { fontSize: '12px', background: 'transparent' },
+    ariaLabel: `Median ${unit} and sample range by ${axis.selectedOptions[0].text}`,
+    x: byDate
+      ? { type: 'utc', label: null, ticks: Math.max(3, width / 105), tickSize: 0, tickPadding: 12 }
+      : { type: 'point', domain: [...new Set(points.map(p => p.back))].sort((a, b) => b - a), label: null },
+    y: {
+      type: scale.value, label: null, grid: true, ticks: 6, tickSize: 0, tickPadding: 10,
+      domain: log ? [min * 0.8, max * 1.25] : [0, max * 1.06],
+      tickFormat: '~s',
+    },
+    marks: [
+      Plot.ruleX(points, { x, y1: 'min', y2: 'max', stroke: 'name', strokeWidth: 3, strokeOpacity: 0.55 }),
+      Plot.lineY(points, { x, y: 'median', stroke: 'name', strokeWidth: 2.5 }),
+      Plot.dot(selected, { x, y: 'median', r: 9, stroke: 'name' }),
+      Plot.dot(points, { x, y: 'median', r: 5, fill: 'name', stroke: 'white', strokeWidth: 1.5, title: describe }),
+    ],
+  })
+  for (const dot of plot.querySelectorAll('circle:has(title)')) {
+    dot.setAttribute('tabindex', '0')
+    const inspect = () => { get('selection').textContent = dot.textContent }
+    dot.onpointerenter = dot.onfocus = dot.onclick = inspect
+  }
+  chart.replaceChildren(plot)
 }
 
 function render() {
-  const values = rows.map(({ releases, select }) => {
-    const release = releases.find(r => r.version === select.value)
-    select.title = `${release.version} · ${date(release.revision)}`
-    return release[input.value][metric.value].median
-  })
-  const index = rows.findIndex(row => row.radio.checked)
-  const baseline = values[index]
-  const max = Math.max(...values) || 1
-  get('unit').textContent = metric.value
-  for (const [i, row] of rows.entries()) {
-    row.track.firstElementChild.style.width = `${100 * values[i] / max}%`
-    row.value.textContent = format(values[i])
-    row.ratio.textContent = i === index ? 'Base' : baseline ? `${format(values[i] / baseline)}×` : '—'
+  const unit = metric.value
+  const workload = workloads.find(w => w.fields === Number(schema.value) && w.errors === Number(errors.value))
+  const visible = rows.filter(row => row.checkbox.checked)
+  for (const row of rows) {
+    row.row.hidden = !row.checkbox.checked
+    row.checkbox.disabled = visible.length === 1 && row.checkbox.checked
   }
-  const note = baseline ? `Ratios compare each median with ${name[rows[index].key]}.` : 'Ratios are undefined for a zero baseline.'
+  if (!visible.some(row => row.radio.checked)) visible[0].radio.checked = true
+  const points = visible.flatMap(({ releases, select }) => releases.map(r => ({
+    ...r, ...r.results[workload.key][unit], selected: r.version === select.value,
+  })))
+  const chosen = points.filter(p => p.selected)
+  const base = chosen[visible.findIndex(row => row.radio.checked)]
+  const max = Math.max(...chosen.map(p => p.median)) || 1
+  get('unit').textContent = unit
+  for (const [i, row] of visible.entries()) {
+    const { median } = chosen[i]
+    row.select.title = row.select.selectedOptions[0].title
+    row.track.firstElementChild.style.width = `${100 * median / max}%`
+    row.value.textContent = format(median)
+    row.ratio.textContent = row.radio.checked ? 'Base' : base.median ? `${format(median / base.median)}×` : '—'
+  }
+  const note = base.median ? `Ratios compare each median with ${base.name}.` : 'Ratios are undefined for a zero baseline.'
   get('comparison').textContent = `Median of ${run.samples} samples. ${note}`
-  drawHistory()
+  get('latest').disabled = rows.every(row => row.select.selectedIndex === 0)
+  drawHistory(points, unit)
+  drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel })
 }
 
-function update() {
+get('latest').onclick = () => {
+  for (const row of rows) row.select.selectedIndex = 0
   render()
-  const state = new URLSearchParams({ input: input.value, metric: metric.value, history: library.value })
-  for (const row of rows) {
-    state.set(row.key, row.select.value)
-    if (row.radio.checked) state.set('base', row.key)
-  }
-  history.replaceState(null, '', `#${state}`)
-}
-document.addEventListener('change', update)
-window.addEventListener('hashchange', () => location.reload())
-get('share').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(location.href)
-    get('share').textContent = 'Copied!'
-    setTimeout(() => { get('share').textContent = 'Copy link' }, 1800)
-  } catch {
-    window.prompt('Copy comparison link', location.href)
-  }
 }
 get('about').onclick = event => {
   event.preventDefault()
@@ -120,5 +144,12 @@ get('about').onclick = event => {
 }
 get('measured').textContent = `Measured ${date(run.measured)} · ${revisions.length} revisions`
 get('environment').textContent = `${run.go} on ${run.goos}/${run.goarch}, ${run.cpu}. GOMAXPROCS=${run.gomaxprocs}, ${run.samples} samples of ${run.benchtime} per input and revision.`
-window.addEventListener('resize', drawHistory)
-update()
+document.addEventListener('change', render)
+render()
+let lastWidth = chart.clientWidth
+new ResizeObserver(() => {
+  if (lastWidth !== chart.clientWidth) {
+    lastWidth = chart.clientWidth
+    render()
+  }
+}).observe(chart)

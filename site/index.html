@@ -15,13 +15,20 @@
   </header>
   <main>
     <h1>Go validation benchmarks</h1>
-    <p>Compare a single string length check across libraries and versions.</p>
+    <p>Compare string and struct validation across libraries and releases.</p>
     <noscript>Enable JavaScript to compare results or <a href="results.txt">read the raw measurements</a>.</noscript>
-    <section aria-label="Compare versions">
+    <div class="filters">
       <div class="controls">
-        <label>Input <select id="input"></select></label>
+        <label>Schema <select id="schema"></select></label>
+        <label>Errors <select id="errors"></select></label>
         <label>Metric <select id="metric"></select></label>
-        <button id="share">Copy link</button>
+      </div>
+      <div id="libraries" role="group" aria-label="Libraries shown in all charts"></div>
+    </div>
+    <section aria-label="Compare versions">
+      <div class="heading">
+        <h2>Compare versions</h2>
+        <button id="latest">Use latest versions</button>
       </div>
       <div class="grid headings" aria-hidden="true">
         <span>Library</span><span>Version</span><span>Lower is better</span><span id="unit"></span><span>Ratio</span><span>Base</span>
@@ -38,24 +45,35 @@
     <section aria-labelledby="history-title">
       <div class="heading">
         <h2 id="history-title">Version history</h2>
-        <select id="library" aria-label="Library history"></select>
+        <div class="axes">
+          <select id="axis" aria-label="History axis">
+            <option value="order">Versions back</option>
+            <option value="date">Revision date</option>
+          </select>
+          <select id="scale" aria-label="History scale">
+            <option value="log">Log scale</option>
+            <option value="linear">Linear scale</option>
+          </select>
+        </div>
       </div>
-      <div class="legend note"><span id="period"></span><span><i></i>Median <i></i>Min–max</span></div>
+      <p class="note" id="period"></p>
       <div id="chart"></div>
-      <p id="selection" class="note"></p>
-      <details>
-        <summary>Measurements by revision</summary>
-        <table>
-          <thead><tr><th>Version</th><th>Revision date</th><th>Median</th><th>Min–max</th></tr></thead>
-          <tbody id="values"></tbody>
-        </table>
-      </details>
+      <p id="selection" class="note" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="explore-title">
+      <div class="heading">
+        <h2 id="explore-title">Explore tradeoffs</h2>
+        <select id="view" aria-label="Graph to expand"><option value="all">All 10 graphs</option></select>
+      </div>
+      <p class="note">Choose a graph to enlarge it. Graphs use the versions above unless marked “all versions”.</p>
+      <div id="gallery"></div>
     </section>
     <details id="method">
       <summary>Methodology and machine</summary>
       <p id="environment"></p>
-      <p>Each library checks for 3 to 10 characters. The benchmark verifies the result before timing. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. The cost of reporting failures differs across APIs.</p>
-      <p>Points are evenly spaced by revision. Dates come from Go module metadata. Whiskers cover the observed sample range. Small differences may be noise, especially on a shared machine. These results cover one serial workload.</p>
+      <p>Each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
+      <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
+      <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. All versions were benchmarked serially on the same machine. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
       <a href="https://github.com/Oudwins/govalidbench/tree/master/site/testdata">Benchmark source ↗</a>
     </details>
     <footer><span id="measured"></span><a href="results.txt" download>Raw Go results ↓</a></footer>

@@ -11,7 +11,7 @@ const libraries = {
 }
 
 const count = 10
-const duration = '300ms'
+const duration = '100ms'
 const measured = new Date().toISOString().slice(0, 10)
 let results = `measured: ${measured}\nsamples: ${count}\nbenchtime: ${duration}\ngomaxprocs: 1\n`
 
