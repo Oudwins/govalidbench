@@ -56,8 +56,14 @@ const bundle = await build({
   entryPoints: ['site/page.js'], bundle: true, minify: true, write: false,
   define: { DATA: JSON.stringify({ run, revisions, metrics, workloads: [...workloads.values()] }) },
 })
+const fonts = ['inter', 'newsreader'].map(name => {
+  const dir = `node_modules/@fontsource-variable/${name}`
+  const data = readFileSync(`${dir}/files/${name}-latin-wght-normal.woff2`, 'base64')
+  return `/* ${readFileSync(`${dir}/LICENSE`, 'utf8')} */
+@font-face { font-family: ${name}; font-weight: 200 800; font-display: swap; src: url(data:font/woff2;base64,${data}) }`
+})
 const html = read('index.html')
-  .replace('/* styles */', () => read('style.css'))
+  .replace('/* styles */', () => [...fonts, read('style.css')].join('\n'))
   .replace('/* script */', () => bundle.outputFiles[0].text)
 mkdirSync('dist', { recursive: true })
 writeFileSync('dist/index.html', html)

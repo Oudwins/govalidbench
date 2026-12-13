@@ -1,43 +1,94 @@
 import * as Plot from '@observablehq/plot'
 
-export function drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel }) {
+const numbers = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 })
+export const compact = value => numbers.format(value).replace('K', 'k')
+
+// Plot's default log grid includes unlabeled minor ticks. Keep only readable steps.
+export function logTicks([low, high], limit = 8) {
+  const decades = Math.log10(high / low)
+  const steps = decades * 3 <= limit ? [1, 2, 5] : decades * 2 <= limit ? [1, 3] : [1]
+  const ticks = []
+  for (let power = Math.floor(Math.log10(low)); power <= Math.ceil(Math.log10(high)); power++) {
+    for (const step of steps) {
+      const tick = step * 10 ** power
+      if (low <= tick && tick <= high) ticks.push(tick)
+    }
+  }
+  return ticks.length >= 2 ? ticks : [low, Math.sqrt(low * high), high]
+}
+
+export function drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, auto }) {
   const { fields, errors, key } = workload
   const metric = (p, w) => p.results[w.key][unit].median
   const title = p => `${p.name} ${p.label}`
   const byName = { domain: chosen.map(p => p.name), label: null, tickSize: 0, tickPadding: 10 }
-  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 })
-  const numeric = { label: null, grid: true, ticks: 4, tickFormat: compact.format, tickSize: 0, tickPadding: 8, zero: true }
+  const numeric = { label: null, grid: true, ticks: 4, tickFormat: compact, tickSize: 0, tickPadding: 8, zero: true }
   const shown = view.value
   const init = view.options.length === 1
   gallery.replaceChildren()
   gallery.classList.toggle('expanded', shown !== 'all')
   let number = 0
 
-  function graph(name, caption, options) {
+  function graph(name, caption, options, direction = 'Lower is better') {
     const id = String(++number)
-    if (init) view.add(new Option(`${id}. ${name}`, id))
+    if (init) view.add(new Option(name, id))
     if (shown !== 'all' && shown !== id) return
     const panel = document.createElement('figure')
     const heading = document.createElement('h3')
     const note = document.createElement('figcaption')
-    heading.textContent = `${id}. ${name}`
-    note.textContent = caption
-    panel.append(heading, note)
+    heading.textContent = name
+    const scales = [options.x, options.y].map(axis => axis?.type)
+    const scale = scales.includes('symlog') ? 'Symmetric log' : scales.includes('log') ? 'Log scale' : ''
+    note.textContent = [caption, direction, scale].filter(Boolean).join(' · ')
+    const expand = document.createElement('button')
+    expand.textContent = shown === 'all' ? '↗' : '↙'
+    expand.title = shown === 'all' ? `Expand ${name}` : 'Show all charts'
+    expand.ariaLabel = expand.title
+    expand.onclick = () => {
+      view.value = shown === 'all' ? id : 'all'
+      view.dispatchEvent(new Event('change', { bubbles: true }))
+      const target = gallery.children[view.value === 'all' ? Number(id) - 1 : 0]
+      target.querySelector('button').focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'center' })
+    }
+    panel.append(expand, heading, note)
     gallery.append(panel)
     panel.append(Plot.plot({
-      width: panel.clientWidth, height: shown === 'all' ? 220 : 340,
+      width: note.clientWidth, height: shown === 'all' ? 230 : 350,
       marginLeft: 56, marginRight: 24, marginBottom: 36, color,
-      style: { fontSize: '12px', background: 'transparent' }, ariaLabel: name, ...options,
+      style: { fontSize: '12px', fontFamily: 'inherit', background: 'transparent' }, ariaLabel: name, ...options,
     }))
+  }
+
+  function axis(data, field, includeZero = false) {
+    const values = data.map(p => p[field])
+    const magnitude = values.filter(Boolean).map(Math.abs)
+    if (!magnitude.length) return { ...numeric, domain: [0, 1], ticks: [0] }
+    const smallest = Math.min(...magnitude)
+    const largest = Math.max(...magnitude)
+    if (!auto || largest < smallest * 6) return numeric
+    if (!includeZero && Math.min(...values) > 0) {
+      const domain = [smallest / 1.16, largest * 1.16]
+      return { ...numeric, type: 'log', zero: false, domain, ticks: logTicks(domain, gallery.clientWidth < 500 ? 4 : 7) }
+    }
+    // Bound the number of decades so signed tick labels fit on narrow screens.
+    const constant = 10 ** Math.floor(Math.log10(Math.max(smallest, largest / 1000)))
+    const min = Math.min(0, ...values)
+    const max = Math.max(0, ...values)
+    const ticks = [0]
+    for (let n = constant * 5; n <= largest; n *= 10) {
+      if (-n >= min) ticks.unshift(-n)
+      if (n <= max) ticks.push(n)
+    }
+    return { ...numeric, type: 'symlog', constant, domain: [min, max], ticks }
   }
 
   function series(data, x) {
     const ticks = [...new Set(data.map(p => p[x]))]
     return {
       x: { label: null, ticks, tickFormat: String, tickSize: 0, tickPadding: 10 },
-      y: numeric,
+      y: axis(data, 'value'),
       marks: [
-        Plot.ruleY([0], { strokeOpacity: 0.35 }),
         Plot.lineY(data, { x, y: 'value', stroke: 'name', z: 'name' }),
         Plot.dot(data, { x, y: 'value', fill: 'name', r: 4.5, stroke: 'white',
           title: p => `${title(p)} · ${p[x]} ${x}\n${format(p.value)} ${unit}` }),
@@ -46,14 +97,16 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   }
 
   function bars(data, suffix) {
-    const x = data.some(p => p.value !== 0) ? numeric : { ...numeric, domain: [0, 1], ticks: [0] }
+    const x = suffix === 'ops/s' ? numeric : axis(data, 'value', true)
+    const describe = p => `${title(p)} · ${format(p.value)} ${suffix}`
     return {
       marginLeft: 92, x, y: byName,
       marks: [
-        Plot.barX(data, { x: 'value', y: 'name', fill: 'name', insetTop: 5, insetBottom: 5,
-          title: p => `${title(p)} · ${format(p.value)} ${suffix}` }),
+        x.type === 'symlog'
+          ? Plot.ruleY(data, { x1: 0, x2: 'value', y: 'name', stroke: 'name', strokeWidth: 2, title: describe })
+          : Plot.barX(data, { x: 'value', y: 'name', fill: 'name', insetTop: 5, insetBottom: 5, title: describe }),
         Plot.ruleX([0], { strokeOpacity: 0.45 }),
-        Plot.dot(data, { x: 'value', y: 'name', fill: 'name', r: 3, title: p => `${title(p)} · ${format(p.value)} ${suffix}` }),
+        Plot.dot(data, { x: 'value', y: 'name', fill: 'name', r: x.type === 'symlog' ? 5 : 3, title: describe }),
       ],
     }
   }
@@ -76,20 +129,21 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   const tradeoffs = points.map(p => ({
     ...p, time: p.results[key]['ns/op'].median, memory: p.results[key]['B/op'].median,
   }))
-  graph('Time vs memory', 'Time (ns/op) across, memory (B/op) up · all versions', {
-    x: numeric, y: numeric,
+  graph('Time vs memory', 'All versions', {
+    x: { ...axis(tradeoffs, 'time'), label: 'ns/op', labelAnchor: 'right' },
+    y: { ...axis(tradeoffs, 'memory'), label: 'B/op', labelAnchor: 'top' },
     marks: [
       Plot.dot(tradeoffs, { x: 'time', y: 'memory', stroke: 'name', r: 5, fill: 'name',
         fillOpacity: p => p.selected ? 1 : 0.15, title: p => `${title(p)}\n${format(p.time)} ns/op · ${format(p.memory)} B/op` }),
     ],
-  })
+  }, 'Lower left is better')
 
-  graph('Throughput', 'Validations per second from median time · higher is better',
-    bars(tradeoffs.filter(p => p.selected).map(p => ({ ...p, value: 1e9 / p.time })), 'ops/s'))
+  graph('Throughput', 'Validations per second from median time',
+    bars(tradeoffs.filter(p => p.selected).map(p => ({ ...p, value: 1e9 / p.time })), 'ops/s'), 'Higher is better')
 
   const samples = chosen.flatMap(p => p.samples.map(value => ({ ...p, value })))
   graph('Sample spread', `Each observation in ${unit} · vertical ticks mark medians`, {
-    marginLeft: 92, x: { ...numeric, zero: false }, y: byName,
+    marginLeft: 92, x: axis(samples, 'value'), y: byName,
     marks: [
       Plot.dot(samples, { x: 'value', y: 'name', fill: 'name', fillOpacity: 0.45, r: 5,
         title: p => `${title(p)} · ${format(p.value)} ${unit}` }),
@@ -103,11 +157,11 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   const peak = Math.max(...perField.map(p => p.value)) || 1
   graph('Cost per field', `Median ${unit} divided by field count · no errors`, {
     marginLeft: 88, marginRight: 0, x: { type: 'band', label: null }, y: byName,
-    color: { scheme: 'Blues', domain: [0, peak] },
+    color: { type: 'sqrt', range: ['#f4f6f5', '#21312d'], domain: [0, peak] },
     marks: [
       Plot.cell(perField, { x: 'fields', y: 'name', fill: 'value', inset: 1 }),
-      Plot.text(perField, { x: 'fields', y: 'name', text: p => compact.format(p.value),
-        fill: p => p.value > 0.6 * peak ? 'white' : '#142b3d',
+      Plot.text(perField, { x: 'fields', y: 'name', text: p => compact(p.value),
+        fill: p => p.value > 0.35 * peak ? 'white' : '#101815',
         title: p => `${title(p)} · ${p.fields} fields\n${format(p.value)} ${unit} per field` }),
     ],
   })
@@ -116,10 +170,10 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     const previous = points.find(other => other.library === p.library && other.back === p.back + 1)
     return previous ? [{ ...p, value: p.median - previous.median }] : []
   })
-  graph('Change from previous version', `Difference in ${unit} · blank if no earlier revision was measured`, bars(changes, unit))
+  graph('Change from previous version', `Change in ${unit} · First measured version has no prior value`, bars(changes, unit))
 
-  graph('Best to worst version', `Range of version medians in ${unit} · dots mark selected versions`, {
-    marginLeft: 92, x: numeric, y: byName,
+  graph('Best to worst version', `All versions · Median ${unit} · Filled dots mark selected versions`, {
+    marginLeft: 92, x: axis(points, 'median'), y: byName,
     marks: [
       Plot.ruleY(chosen.map(p => {
         const values = points.filter(other => other.library === p.library).map(other => other.median)
@@ -133,7 +187,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   const extremes = chosen.flatMap(p => workloads.filter(w => w.fields === fields && (w.errors === 0 || w.errors === (fields || 1)))
     .map(w => ({ ...p, outcome: w.errors ? 'All invalid' : 'All valid', value: metric(p, w) })))
   graph('All valid vs all invalid', `${unit} when every field passes or every field fails`, {
-    x: { type: 'point', domain: ['All valid', 'All invalid'], label: null }, y: numeric,
+    x: { type: 'point', domain: ['All valid', 'All invalid'], label: null }, y: axis(extremes, 'value'),
     marks: [
       Plot.lineY(extremes, { x: 'outcome', y: 'value', stroke: 'name' }),
       Plot.dot(extremes, { x: 'outcome', y: 'value', fill: 'name', r: 5,
