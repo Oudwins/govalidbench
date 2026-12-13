@@ -1,10 +1,12 @@
 import * as Plot from '@observablehq/plot'
 
 const numbers = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 })
-export const compact = value => numbers.format(value).replace('K', 'k')
+const compact = value => numbers.format(value).replace('K', 'k')
+const numeric = { type: 'linear', label: null, grid: true, ticks: 4, tickFormat: compact, tickSize: 0, tickPadding: 8, zero: true }
+export const scaleLabel = { linear: 'Linear scale', log: 'Log scale', symlog: 'Symmetric log' }
 
 // Plot's default log grid includes unlabeled minor ticks. Keep only readable steps.
-export function logTicks([low, high], limit = 8) {
+function logTicks([low, high], limit) {
   const decades = Math.log10(high / low)
   const steps = decades * 3 <= limit ? [1, 2, 5] : decades * 2 <= limit ? [1, 3] : [1]
   const ticks = []
@@ -17,12 +19,33 @@ export function logTicks([low, high], limit = 8) {
   return ticks.length >= 2 ? ticks : [low, Math.sqrt(low * high), high]
 }
 
-export function drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, auto }) {
+export function valueAxis(values, mode, limit, includeZero = false) {
+  const magnitude = values.filter(Boolean).map(Math.abs)
+  if (!magnitude.length) return { ...numeric, domain: [0, 1], ticks: [0] }
+  const smallest = Math.min(...magnitude)
+  const largest = Math.max(...magnitude)
+  if (mode === 'linear' || (mode === 'auto' && largest < smallest * 6)) return numeric
+  if (!includeZero && Math.min(...values) > 0) {
+    const domain = [smallest / 1.16, largest * 1.16]
+    return { ...numeric, type: 'log', zero: false, domain, ticks: logTicks(domain, limit) }
+  }
+  // Bound the number of decades so signed tick labels fit on narrow screens.
+  const constant = 10 ** Math.floor(Math.log10(Math.max(smallest, largest / 1000)))
+  const min = Math.min(0, ...values)
+  const max = Math.max(0, ...values)
+  const ticks = [0]
+  for (let n = constant * (largest < constant * 5 ? 1 : 5); n <= largest; n *= 10) {
+    if (-n >= min) ticks.unshift(-n)
+    if (n <= max) ticks.push(n)
+  }
+  return { ...numeric, type: 'symlog', constant, domain: [min, max], ticks }
+}
+
+export function drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, mode }) {
   const { fields, errors, key } = workload
   const metric = (p, w) => p.results[w.key][unit].median
   const title = p => `${p.name} ${p.label}`
   const byName = { domain: chosen.map(p => p.name), label: null, tickSize: 0, tickPadding: 10 }
-  const numeric = { label: null, grid: true, ticks: 4, tickFormat: compact, tickSize: 0, tickPadding: 8, zero: true }
   const shown = view.value
   const init = view.options.length === 1
   gallery.replaceChildren()
@@ -37,8 +60,9 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     const heading = document.createElement('h3')
     const note = document.createElement('figcaption')
     heading.textContent = name
-    const scales = [options.x, options.y].map(axis => axis?.type)
-    const scale = scales.includes('symlog') ? 'Symmetric log' : scales.includes('log') ? 'Log scale' : ''
+    const x = scaleLabel[options.x?.type]
+    const y = scaleLabel[options.y?.type]
+    const scale = x && y && x !== y ? `${x} (x) · ${y} (y)` : x || y
     note.textContent = [caption, direction, scale].filter(Boolean).join(' · ')
     const expand = document.createElement('button')
     expand.textContent = shown === 'all' ? '↗' : '↙'
@@ -61,26 +85,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   }
 
   function axis(data, field, includeZero = false) {
-    const values = data.map(p => p[field])
-    const magnitude = values.filter(Boolean).map(Math.abs)
-    if (!magnitude.length) return { ...numeric, domain: [0, 1], ticks: [0] }
-    const smallest = Math.min(...magnitude)
-    const largest = Math.max(...magnitude)
-    if (!auto || largest < smallest * 6) return numeric
-    if (!includeZero && Math.min(...values) > 0) {
-      const domain = [smallest / 1.16, largest * 1.16]
-      return { ...numeric, type: 'log', zero: false, domain, ticks: logTicks(domain, gallery.clientWidth < 500 ? 4 : 7) }
-    }
-    // Bound the number of decades so signed tick labels fit on narrow screens.
-    const constant = 10 ** Math.floor(Math.log10(Math.max(smallest, largest / 1000)))
-    const min = Math.min(0, ...values)
-    const max = Math.max(0, ...values)
-    const ticks = [0]
-    for (let n = constant * 5; n <= largest; n *= 10) {
-      if (-n >= min) ticks.unshift(-n)
-      if (n <= max) ticks.push(n)
-    }
-    return { ...numeric, type: 'symlog', constant, domain: [min, max], ticks }
+    return valueAxis(data.map(p => p[field]), mode, gallery.clientWidth < 500 ? 4 : 7, includeZero)
   }
 
   function series(data, x) {
@@ -97,16 +102,17 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   }
 
   function bars(data, suffix) {
-    const x = suffix === 'ops/s' ? numeric : axis(data, 'value', true)
+    const throughput = suffix === 'ops/s'
+    const x = throughput && mode !== 'log' ? numeric : axis(data, 'value', !throughput)
     const describe = p => `${title(p)} · ${format(p.value)} ${suffix}`
     return {
       marginLeft: 92, x, y: byName,
       marks: [
-        x.type === 'symlog'
+        x.type === 'log' ? null : x.type === 'symlog'
           ? Plot.ruleY(data, { x1: 0, x2: 'value', y: 'name', stroke: 'name', strokeWidth: 2, title: describe })
           : Plot.barX(data, { x: 'value', y: 'name', fill: 'name', insetTop: 5, insetBottom: 5, title: describe }),
-        Plot.ruleX([0], { strokeOpacity: 0.45 }),
-        Plot.dot(data, { x: 'value', y: 'name', fill: 'name', r: x.type === 'symlog' ? 5 : 3, title: describe }),
+        x.type === 'log' ? null : Plot.ruleX([0], { strokeOpacity: 0.45 }),
+        Plot.dot(data, { x: 'value', y: 'name', fill: 'name', r: x.type === 'linear' ? 3 : 5, title: describe }),
       ],
     }
   }

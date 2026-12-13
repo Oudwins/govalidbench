@@ -79,10 +79,7 @@
             <option value="order">Versions back</option>
             <option value="date">Revision date</option>
           </select>
-          <select id="scale" aria-label="History scale">
-            <option value="log">Log scale</option>
-            <option value="linear">Linear scale</option>
-          </select>
+          <label>Scale <select id="scale" aria-label="History scale"></select></label>
         </div>
       </div>
       <div class="history-panel">
@@ -107,10 +104,7 @@
           <p class="note">Uses your selected versions unless a chart includes all versions.</p>
         </div>
         <div class="axes">
-          <select id="gallery-scale" aria-label="Tradeoff chart scales">
-            <option value="auto">Log scale (auto)</option>
-            <option value="linear">Linear scale</option>
-          </select>
+          <label>Scale <select id="gallery-scale" aria-label="Tradeoff chart scales"></select></label>
           <select id="view" aria-label="Chart to expand"><option value="all">All charts</option></select>
         </div>
       </div>
@@ -122,7 +116,7 @@
       <p>Each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
       <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
       <p>Revision dates come from Go module metadata. “Versions back” counts measured revisions from each library’s newest one. All versions were benchmarked serially on the same machine. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
-      <p>In the tradeoff charts, Log scale (auto) keeps an axis linear until the largest nonzero magnitude is at least 6 times the smallest. A log axis shows equal ratios at equal distances. Axes that include zero or negative changes use a symmetric log scale instead. Throughput always uses a linear scale. Select Linear scale to compare absolute differences.</p>
+      <p>Auto uses a log scale when the largest nonzero magnitude is at least 6 times the smallest. Choose Linear to compare absolute differences or Log to compare ratios. Log uses a symmetric log scale for axes that include zero or negative changes. All-zero results stay linear. Throughput uses linear bars in Auto and Linear, and dots in Log.</p>
       <a href="https://github.com/Oudwins/govalidbench/tree/master/site/testdata">Benchmark source ↗</a>
     </details>
     <footer><span>GoValidBench</span><a href="#top">Back to top ↑</a></footer>

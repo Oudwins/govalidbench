@@ -1,5 +1,5 @@
 import * as Plot from '@observablehq/plot'
-import { compact, drawGallery, logTicks } from './graphs.js'
+import { drawGallery, scaleLabel, valueAxis } from './graphs.js'
 
 const { run, revisions, metrics, workloads } = DATA
 const get = id => document.getElementById(id)
@@ -16,6 +16,10 @@ const headers = [...document.querySelectorAll('thead button')]
 let unit = metrics[0]
 const axis = get('axis')
 const scale = get('scale')
+const galleryScale = get('gallery-scale')
+for (const menu of [scale, galleryScale]) {
+  for (const mode of ['Auto', 'Linear', 'Log']) menu.add(new Option(mode, mode.toLowerCase()))
+}
 const view = get('view')
 const chart = get('chart')
 const gallery = get('gallery')
@@ -82,14 +86,9 @@ function drawHistory(points, metricName) {
   const width = chart.clientWidth
   const describe = p => `${p.name} ${p.label} · ${date(p.revision)} · Median ${format(p.median)} ${unit} · Range ${format(p.min)}–${format(p.max)}`
   const selected = points.filter(p => p.selected)
-  const min = Math.min(...points.map(p => p.min))
-  const max = Math.max(1, ...points.map(p => p.max))
-  scale.options[0].disabled = min === 0
-  if (!min) scale.value = 'linear'
-  const log = scale.value === 'log'
-  const domain = log ? [min * 0.8, max * 1.25] : [0, max * 1.06]
-  get('period').textContent = `Median ${metricName} (${unit}) · Lower is better`
-  get('axis-note').textContent = `${byDate ? 'Dates refer to module revisions.' : '0 is the newest measured version of each library.'} Rings mark compared versions. Whiskers show the sample range.${!min ? ' Zero values require a linear scale.' : ''}`
+  const y = valueAxis(points.flatMap(p => p.samples), scale.value, 8)
+  get('period').textContent = `Median ${metricName} (${unit}) · Lower is better · ${scaleLabel[y.type]}`
+  get('axis-note').textContent = `${byDate ? 'Dates refer to module revisions.' : '0 is the newest measured version of each library.'} Rings mark compared versions. Whiskers show the sample range.`
   const order = [...new Set(points.map(p => p.back))].sort((a, b) => b - a)
   const stride = Math.max(1, Math.ceil(order.length * 26 / (width - 72)))
   const plot = Plot.plot({
@@ -99,10 +98,7 @@ function drawHistory(points, metricName) {
     x: byDate
       ? { type: 'utc', label: null, ticks: Math.max(3, width / 105), tickSize: 0, tickPadding: 12 }
       : { type: 'point', domain: order, ticks: order.filter(n => n % stride === 0), label: null, tickSize: 0, tickPadding: 12 },
-    y: {
-      type: scale.value, domain, label: null, grid: true, tickSize: 0, tickPadding: 10,
-      ticks: log ? logTicks(domain) : 6, tickFormat: compact,
-    },
+    y,
     marks: [
       Plot.ruleX(points, { x, y1: 'min', y2: 'max', stroke: 'name', strokeWidth: 3, strokeOpacity: 0.55 }),
       Plot.lineY(points, { x, y: 'median', stroke: 'name', strokeWidth: 2.5 }),
@@ -183,7 +179,7 @@ function render() {
   get('comparison').textContent = `Ranked by median ${metricName} · Lower is better${base.median ? '' : ' · No ratios for a zero baseline'}`
   get('latest').disabled = rows.every(row => row.select.selectedIndex === 0)
   drawHistory(points, metricName)
-  drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, auto: get('gallery-scale').value === 'auto' })
+  drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, mode: galleryScale.value })
 }
 
 get('latest').onclick = () => {
