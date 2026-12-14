@@ -105,7 +105,8 @@ const rows = Object.entries(series).map(([key, versions]) => {
   row.style.setProperty('--series', colors[key])
   link.textContent = name
   select.ariaLabel = `${name} version`
-  const releases = [...versions.values()].sort((a, b) => b.revision.localeCompare(a.revision))
+  const releases = [...versions.values()].sort((a, b) =>
+    b.revision.localeCompare(a.revision) || b.version.localeCompare(a.version, 'en', { numeric: true }))
   for (const [back, release] of releases.entries()) {
     const label = release.version.startsWith('v0.0.0-') ? release.version.split('-').at(-1).slice(0, 8) : release.version
     const option = new Option(label, release.version)
