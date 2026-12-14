@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go validation benchmarks · govalidbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23008369' d='M2 17h7v12H2zm10-6h7v18h-7zm10-7h7v25h-7z'/%3E%3C/svg%3E">
+  <style>/* styles */</style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="#top">
+        <svg width="32" height="30" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true">
+          <path d="M1 17h6v11H1zm10-6h6v17h-6zm10-7h6v24h-6z"/>
+          <path d="m1 6 6 5L19 1" fill="none" stroke="#00866b" stroke-width="3.5"/>
+        </svg>GoValidBench
+      </a>
+      <a href="#compare">Comparison</a><a href="#history">History</a><a href="#explore">Charts</a>
+      <a href="#method" id="about">Methodology</a><a href="https://github.com/Oudwins/govalidbench">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Go validation benchmarks</h1>
+        <p id="scope"></p>
+      </div>
+      <div class="source">
+        <select id="compiler" aria-label="Go compiler"></select>
+        <span id="measured"></span>
+        <a href="results.json" download>Download JSON ↓</a>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to compare results or <a href="results.json">read the raw measurements</a>.</noscript>
+    <div class="filters">
+      <div class="controls">
+        <select id="schema" aria-label="Workload"></select>
+        <select id="errors" aria-label="Input or error count"></select>
+        <select id="mode" aria-label="Execution mode"><option value="serial">Serial</option><option value="parallel">Parallel</option></select>
+      </div>
+      <div id="libraries" role="group" aria-label="Libraries shown in all charts"></div>
+      <div class="segments" id="metric" role="group" aria-label="Rank and chart by"></div>
+    </div>
+    <section id="compare" aria-labelledby="compare-title">
+      <div class="heading">
+        <div>
+          <h2 id="compare-title">Library comparison</h2>
+          <p id="comparison" class="note" aria-live="polite"></p>
+        </div>
+        <div class="controls">
+          <label>Baseline <select id="baseline"></select></label>
+          <button id="latest">Reset versions</button>
+        </div>
+      </div>
+      <p id="description" class="note"></p>
+      <p id="availability" class="note" aria-live="polite" hidden></p>
+      <table aria-label="Median results by version">
+        <thead><tr>
+          <th>Library</th><th class="version">Version</th>
+          <th><button>Time <small>ns/op</small></button></th>
+          <th><button>Memory <small>B/op</small></button></th>
+          <th><button>Allocations <small>allocs/op</small></button></th>
+          <th id="relative"></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="reference" class="note" hidden></p>
+      <template id="row">
+        <tr>
+          <th scope="row"><a></a></th><td class="version"><select></select></td>
+          <td class="result"></td><td class="result"></td><td class="result"></td><td class="ratio"></td>
+        </tr>
+      </template>
+    </section>
+    <section id="history" aria-labelledby="history-title">
+      <div class="heading">
+        <div>
+          <h2 id="history-title">Version history</h2>
+          <p class="note" id="period"></p>
+        </div>
+        <div class="axes">
+          <select id="axis" aria-label="History axis">
+            <option value="order">Versions back</option>
+            <option value="date">Revision date</option>
+          </select>
+          <label>Scale <select id="scale" aria-label="History scale"></select></label>
+        </div>
+      </div>
+      <div class="history-panel">
+        <div id="chart"></div>
+        <div class="inspector">
+          <label for="inspect">Inspect a version</label>
+          <select id="inspect"></select>
+          <div id="selection" aria-live="polite">
+            <p id="revision"></p>
+            <div class="reading"><strong id="median"></strong> <span id="unit"></span></div>
+            <p id="sample-count"></p>
+            <dl><div><dt>Min</dt><dd id="min"></dd></div><div><dt>Max</dt><dd id="max"></dd></div></dl>
+            <div id="by-compiler"></div>
+          </div>
+        </div>
+      </div>
+      <p class="note" id="axis-note"></p>
+    </section>
+    <section id="explore" aria-labelledby="explore-title">
+      <div class="heading">
+        <div>
+          <h2 id="explore-title">Performance tradeoffs</h2>
+          <p class="note">Uses your selected versions unless a chart includes all versions.</p>
+        </div>
+        <div class="axes">
+          <label>Scale <select id="gallery-scale" aria-label="Tradeoff chart scales"></select></label>
+          <select id="view" aria-label="Chart to expand"><option value="all">All charts</option></select>
+        </div>
+      </div>
+      <div id="gallery"></div>
+    </section>
+    <details id="method">
+      <summary>Methodology and machine</summary>
+      <p id="environment"></p>
+      <p>In the field-count benchmarks, each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
+      <p>The named scenarios use shared valid and invalid inputs. The runner checks each outcome before timing. The flat form compares validation of a typed struct with Zog Parse from a map. Build schema includes building the nested Zog schema on each call. Other Zog scenarios reuse schemas and return issues to the pool on failure, except for flat forms and the field-count benchmarks.</p>
+      <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
+      <p>Zod runs safeParse in Node.js for the six shared serial scenarios. Its time is shown separately because the runtime and operation differ. The JSON download includes individual samples from both runtimes.</p>
+      <p>Revision dates come from Go module metadata. “Versions back” counts from the newest listed release of each library, including releases that require a newer Go version. Inspect a point to compare that exact release across compilers. Runs on different compilers can have different measurement dates. The chart leaves gaps where a version lacks support. Parallel tests measure aggregate throughput across workers. Bars and dots show medians unless labeled otherwise. Whiskers show observed minima and maxima. Small differences may be noise.</p>
+      <p>Auto uses a log scale when the largest nonzero magnitude is at least 6 times the smallest. Choose Linear to compare absolute differences or Log to compare ratios. Log uses a symmetric log scale for axes that include zero or negative changes. All-zero results stay linear. Throughput uses linear bars in Auto and Linear, and dots in Log.</p>
+      <a href="https://github.com/Oudwins/govalidbench/tree/master/benchmarks">Benchmark source ↗</a>
+    </details>
+    <footer><span>GoValidBench</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+  <script>/* script */</script>
+</body>
+</html>

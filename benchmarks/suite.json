@@ -1,0 +1,28 @@
+{
+  "libraries": [
+    "zog",
+    "validator",
+    "ozzo",
+    "govalidator",
+    "zod"
+  ],
+  "samples": 10,
+  "durationMs": 50,
+  "gomaxprocs": {
+    "serial": 1,
+    "parallel": 4
+  },
+  "parallel": [
+    "string",
+    "slice",
+    "single",
+    "simple",
+    "complex",
+    "rules",
+    "create"
+  ],
+  "serialOnly": [
+    "flat",
+    "parse"
+  ]
+}
