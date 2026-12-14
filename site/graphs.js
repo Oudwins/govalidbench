@@ -41,7 +41,7 @@ export function valueAxis(values, mode, limit, includeZero = false) {
   return { ...numeric, type: 'symlog', constant, domain: [min, max], ticks }
 }
 
-export function drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, mode }) {
+export function drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, inputLabel, mode }) {
   const { fields, errors, key } = workload
   const metric = (p, w) => p.results[w.key][unit].median
   const title = p => `${p.name} ${p.label}`
@@ -146,7 +146,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     ],
   }, 'Lower left is better')
 
-  graph('Throughput', 'Validations per second from median time',
+  graph('Throughput', 'Operations per second from median time',
     bars(tradeoffs.filter(p => p.selected).map(p => ({ ...p, value: 1e9 / p.time })), 'ops/s'), 'Higher is better')
 
   const samples = chosen.flatMap(p => p.samples.map(value => ({ ...p, value })))
@@ -197,9 +197,12 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   const pair = fields
     ? workloads.filter(w => w.fields === fields && (w.errors === 0 || w.errors === fields))
     : workloads.filter(w => w.scenario === workload.scenario && w.mode === workload.mode)
-  const outcomes = fields ? ['All valid', 'All invalid'] : ['Valid', 'Invalid']
+  const variants = !fields && pair[0].input !== 'valid'
+  const outcomes = fields ? ['All valid', 'All invalid'] : pair.map(w =>
+    ['collection', 'depth'].includes(w.scenario) ? w.input : ['optional', 'import'].includes(w.scenario) ? w.input + '%' : inputLabel(w))
   const extremes = chosen.flatMap(p => pair.map((w, i) => ({ ...p, outcome: outcomes[i], value: metric(p, w) })))
-  graph(fields ? 'All valid vs all invalid' : 'Valid vs invalid', `${unit} by input`, {
+  const dimension = { collection: 'item count', depth: 'level count', position: 'error position', collectionMode: 'collection policy', optional: 'share filled', import: 'invalid share' }
+  graph(variants ? 'Input comparison' : fields ? 'All valid vs all invalid' : 'Valid vs invalid', `${unit} by ${dimension[workload.scenario] ?? 'input'}`, {
     x: { type: 'point', domain: outcomes, label: null }, y: axis(extremes, 'value'),
     marks: [
       Plot.lineY(extremes, { x: 'outcome', y: 'value', stroke: 'name' }),

@@ -33,6 +33,21 @@
       </div>
     </div>
     <noscript>Enable JavaScript to compare results or <a href="results.json">read the raw measurements</a>.</noscript>
+    <div class="controls explorer">
+      <select id="category" aria-label="Workload category"><option value="">All categories</option></select>
+      <label><input type="checkbox" id="shared"> Shared by all libraries</label>
+      <button id="support" aria-controls="coverage" aria-expanded="false">Library support</button>
+    </div>
+    <section id="coverage" aria-labelledby="support" hidden>
+      <p class="note">Choose a revision in each column to check its benchmarks on <strong id="coverage-go"></strong>. These selectors only affect this table.</p>
+      <p class="note"><b>Native</b> uses the library’s rules. <b>Custom</b> adds a rule, combines separate checks or collects errors outside the library. “No benchmark” means the adapter has no measurement for this case.</p>
+      <div class="matrix" tabindex="0" role="region" aria-label="Scroll to compare library support">
+        <table aria-label="Benchmark coverage by library release">
+          <thead><tr id="support-versions"><th scope="col">Workload</th></tr></thead>
+          <tbody id="support-rows"></tbody>
+        </table>
+      </div>
+    </section>
     <div class="filters">
       <div class="controls">
         <select id="schema" aria-label="Workload"></select>
@@ -54,6 +69,7 @@
         </div>
       </div>
       <p id="description" class="note"></p>
+      <p id="implementation" class="note" hidden></p>
       <p id="availability" class="note" aria-live="polite" hidden></p>
       <table aria-label="Median results by version">
         <thead><tr>
@@ -120,6 +136,8 @@
       <summary>Methodology and machine</summary>
       <p id="environment"></p>
       <p>In the field-count benchmarks, each field must contain 3 to 10 characters. Valid fields contain “test”. The first N fields contain “t” for a run with N errors. The runner creates Go structs and prepares rules outside the timed loop, then verifies the error count before measuring each library’s native struct validation call.</p>
+      <p>Shared workloads have results for at least one release of each Go library on the selected compiler. The support table shows the exact release and flags checks implemented with extra code. A missing benchmark says nothing about what a library could implement.</p>
+      <p>Before timing, the runner checks individual rules, verifies invalid row indexes for batches and checks the parsed product against the expected Go struct. The string fixtures use ASCII. The flat form uses an ISBN-10 checksum, with a custom checksum for Zog. Empty optional profile fields are empty strings.</p>
       <p>The named scenarios use shared valid and invalid inputs. The runner checks each outcome before timing. The flat form compares validation of a typed struct with Zog Parse from a map. Build schema includes building the nested Zog schema on each call. Other Zog scenarios reuse schemas and return issues to the pool on failure, except for flat forms and the field-count benchmarks.</p>
       <p>Single strings use a separate API. Zog and validator reuse a schema or validator. Ozzo builds its length rule per call. Govalidator runs two boolean predicates and returns no error object. Failure costs differ across APIs.</p>
       <p>Zod runs safeParse in Node.js for the six shared serial scenarios. Its time is shown separately because the runtime and operation differ. The JSON download includes individual samples from both runtimes.</p>

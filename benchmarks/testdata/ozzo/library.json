@@ -11,7 +11,8 @@
     {
       "range": ">=4.2.2 <5.0.0",
       "files": [
-        "adapter.go"
+        "adapter.go",
+        "extended.go"
       ],
       "capabilities": [
         "string",
@@ -21,7 +22,20 @@
         "complex",
         "rules",
         "fields",
-        "flat"
+        "flat",
+        "position",
+        "collectionMode",
+        "optional",
+        "registration",
+        "import"
+      ],
+      "assisted": [
+        "slice",
+        "complex",
+        "position",
+        "collectionMode",
+        "registration",
+        "import"
       ]
     }
   ]

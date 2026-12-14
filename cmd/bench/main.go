@@ -18,7 +18,7 @@ import (
 
 type options struct {
 	library, version, workload, export, compiler string
-	refresh, local                               bool
+	check, refresh, local                        bool
 	workers, builders                            int
 }
 
@@ -28,14 +28,15 @@ func main() {
 	flag.StringVar(&o.library, "library", "", "one library, e.g. zog")
 	flag.StringVar(&o.version, "version", "", "one configured version, e.g. v0.24.0")
 	flag.StringVar(&o.workload, "workload", "", "scenario name or exact workload key")
+	flag.BoolVar(&o.check, "check", false, "check selected adapters and inputs, including cached cases, without timing or writing results")
 	flag.BoolVar(&o.refresh, "refresh", false, "remeasure selected workloads even if cached")
 	flag.IntVar(&o.workers, "workers", 1, "versions to time concurrently (uses an isolated cache)")
 	flag.IntVar(&o.builders, "build-workers", min(4, runtime.GOMAXPROCS(0)), "concurrent builds and correctness checks")
 	flag.StringVar(&o.export, "export", "", "merge the published caches into a JSON file without timing")
 	flag.BoolVar(&o.local, "local", false, "export the local environment instead of the published one")
 	flag.Parse()
-	filtered := o.library != "" || o.version != "" || o.workload != "" || o.refresh
-	if flag.NArg() != 0 || o.workers < 1 || o.builders < 1 || (o.local && o.export == "") ||
+	filtered := o.library != "" || o.version != "" || o.workload != "" || o.refresh || o.check
+	if (o.check && o.refresh) || flag.NArg() != 0 || o.workers < 1 || o.builders < 1 || (o.local && o.export == "") ||
 		(o.export != "" && (filtered || (!o.local && (o.workers != 1 || o.compiler != "")))) {
 		flag.Usage()
 		os.Exit(2)
@@ -179,7 +180,11 @@ func run(o options) error {
 			queue = append(queue, j)
 		}
 	}
-	fmt.Printf("%d versions cached, %d to measure\n", len(jobs)-len(queue), len(queue))
+	if o.check {
+		fmt.Printf("Checking %d versions without timing\n", len(queue))
+	} else {
+		fmt.Printf("%d versions cached, %d to measure\n", len(jobs)-len(queue), len(queue))
+	}
 	if len(queue) == 0 {
 		return nil
 	}
@@ -199,7 +204,10 @@ func run(o options) error {
 		}
 	}
 	// Finish all compilation and preflight checks before starting any timing.
-	ready, prepErr := parallel(queue, o.builders, func(j *job) error { return j.prepare(root, s) })
+	ready, prepErr := parallel(queue, o.builders, func(j *job) error { return j.prepare(root, s, o.check) })
+	if o.check {
+		return prepErr
+	}
 	_, measureErr := parallel(ready, o.workers, func(j *job) error { return j.measure(s) })
 	return errors.Join(prepErr, measureErr)
 }

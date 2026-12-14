@@ -37,7 +37,7 @@ func goCommand(dir, compiler string, args ...string) *exec.Cmd {
 // failures (including toolchain download failures) must remain visible.
 var requiresGo = regexp.MustCompile(`requires go >= ([0-9.]+) \(running go `)
 
-func (j *job) prepare(root string, s suite) error {
+func (j *job) prepare(root string, s suite, checkOnly bool) error {
 	fmt.Println("Preparing", j.Library, j.Version)
 	if j.js() {
 		_, err := j.zod(s, true)
@@ -80,6 +80,9 @@ func (j *job) prepare(root string, s suite) error {
 		j.RequiresGo = "go" + match[1]
 		j.Results = nil
 		fmt.Printf("Skipping %s %s (requires %s)\n", j.Library, j.Version, j.RequiresGo)
+		if checkOnly {
+			return nil
+		}
 		return save(j.path, j.cache)
 	}
 	// Check each selected outcome once before the timing phase.
@@ -97,13 +100,21 @@ func (j *job) prepare(root string, s suite) error {
 
 func (j *job) goBench(pattern, duration string, cpu, count int) (map[string][]sample, error) {
 	keys := make([]string, len(j.pending))
+	var extended []string
 	for i, w := range j.pending {
 		keys[i] = w.Key
+		if w.Extended {
+			extended = append(extended, strings.TrimPrefix(w.Key, "serial/"))
+		}
 	}
-	cmd := exec.Command(filepath.Join(j.dir, "suite.test"), "-test.run=^$", "-test.bench="+pattern, "-test.benchmem",
+	tests := "^$"
+	if duration == "1x" {
+		tests = "^TestConformance$"
+	}
+	cmd := exec.Command(filepath.Join(j.dir, "suite.test"), "-test.run="+tests, "-test.bench="+pattern, "-test.benchmem",
 		"-test.benchtime="+duration, fmt.Sprintf("-test.count=%d", count), fmt.Sprintf("-test.cpu=%d", cpu))
 	cmd.Dir = j.dir
-	cmd.Env = append(os.Environ(), "BENCH_KEYS="+strings.Join(keys, ","))
+	cmd.Env = append(os.Environ(), "BENCH_KEYS="+strings.Join(keys, ","), "BENCH_EXTENDED="+strings.Join(extended, ","))
 	out, err := invoke(cmd)
 	if err != nil {
 		return nil, err
@@ -128,6 +139,9 @@ func parseOutput(out string, cpu int) (map[string][]sample, error) {
 			key = strings.TrimSuffix(key, "-"+strconv.Itoa(cpu))
 		}
 		mode, rest, _ := strings.Cut(key, "/")
+		if mode == "Extended" {
+			mode = "Serial"
+		}
 		key = strings.ToLower(mode) + "/" + rest
 		results[key] = append(results[key], v)
 	}
@@ -167,7 +181,11 @@ func (j *job) measure(s suite) error {
 			if !slices.ContainsFunc(j.pending, func(w workload) bool { return w.Mode == mode }) {
 				continue
 			}
-			rows, err := j.goBench("(?i)^Benchmark"+mode+"$", fmt.Sprintf("%dms", s.Duration), s.CPUs[mode], s.Samples)
+			pattern := "^BenchmarkParallel$"
+			if mode == "serial" {
+				pattern = "^Benchmark(Serial|Extended)$"
+			}
+			rows, err := j.goBench(pattern, fmt.Sprintf("%dms", s.Duration), s.CPUs[mode], s.Samples)
 			if err != nil {
 				return err
 			}
@@ -176,6 +194,12 @@ func (j *job) measure(s suite) error {
 	}
 	if j.Results == nil {
 		j.Results = map[string]entry{}
+	}
+	// Drop measurements for scenarios no longer supported by this adapter.
+	for key := range j.Results {
+		if _, ok := j.fingerprints[key]; !ok {
+			delete(j.Results, key)
+		}
 	}
 	for _, w := range j.pending {
 		e := entry{j.fingerprints[w.Key], time.Now().UTC().Format(time.DateOnly), results[w.Key]}

@@ -24,5 +24,79 @@
   "serialOnly": [
     "flat",
     "parse"
+  ],
+  "extended": [
+    {
+      "scenario": "collection",
+      "inputs": [
+        "1",
+        "10",
+        "100",
+        "1000"
+      ]
+    },
+    {
+      "scenario": "depth",
+      "inputs": [
+        "1",
+        "3",
+        "6",
+        "10"
+      ]
+    },
+    {
+      "scenario": "position",
+      "inputs": [
+        "first",
+        "middle",
+        "last"
+      ]
+    },
+    {
+      "scenario": "collectionMode",
+      "inputs": [
+        "first",
+        "all"
+      ]
+    },
+    {
+      "scenario": "optional",
+      "inputs": [
+        "0",
+        "50",
+        "100"
+      ]
+    },
+    {
+      "scenario": "coerce",
+      "inputs": [
+        "valid",
+        "invalid"
+      ]
+    },
+    {
+      "scenario": "registration",
+      "inputs": [
+        "valid",
+        "invalid"
+      ]
+    },
+    {
+      "scenario": "checkout",
+      "inputs": [
+        "valid",
+        "invalid"
+      ]
+    },
+    {
+      "scenario": "import",
+      "inputs": [
+        "0",
+        "1",
+        "10",
+        "50",
+        "100"
+      ]
+    }
   ]
 }

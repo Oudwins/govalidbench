@@ -4,9 +4,24 @@
 
 The comparison starts with the newest supported release of each library on Go 1.26.10. Choose a Go compiler above the filters to switch every chart. Inspect a point in **Version history** to compare the same library release across compilers. Choose a workload and input, then select versions, a baseline and a metric. The history chart and the other charts follow the library checkboxes. Select **Flat form** to compare Zog Validate and Zog Parse side by side.
 
+Use **Core** for the original shared comparisons, **Extended** for specific validation behaviors, **Specialized** for schema construction and parsing, and **Real-world** for whole requests and batches. **Shared by all libraries** keeps scenarios measured on at least one compatible version of every Go library for the selected compiler. Zod is a separate reference.
+
+Open **Library support** to compare specific revisions. Native means the adapter delegates the checks to the library. Custom means the adapter adds a rule, iterates through records or collects invalid indexes. A missing benchmark describes our coverage. It does not imply that the library lacks the feature.
+
 ## Build the website
 
-Use Go 1.26 or newer for the runner and Node 24. Run `npm ci` and `npm run build`, then open `dist/index.html`. The build reads the environment in [published.json](benchmarks/published.json), verifies the cached workloads for every listed compiler, and merges them into `dist/results.json`. GitHub Actions runs the Go tests and builds the site on PRs. It publishes on pushes to `master`. CI does no performance measurements.
+Use Go 1.26 or newer for the runner and Node 24. Run `npm ci` and `npm run build`, then open `dist/index.html`. The build reads the environment in [published.json](benchmarks/published.json), verifies the cached workloads for every listed compiler, and merges them into `dist/results.json`. GitHub Actions runs Go tests and adapter conformance checks and builds the site on PRs. It publishes on pushes to `master`. CI does no performance measurements.
+
+## Check correctness
+
+Run `go run ./cmd/bench --check` after `npm ci` to validate the adapters, including cached versions. Use the same compiler, library, version and workload filters as for measurements. The command runs the selected cases once, skips incompatible compilers, and writes no benchmark data.
+
+```sh
+go run ./cmd/bench --check --go 1.24.13
+go run ./cmd/bench --check --library zog --workload coerce
+```
+
+Each measurement also checks its pending cases before timing. The [conformance tests](benchmarks/testdata/workloads/conformance_test.go) change one field at a time to catch missing rules that a multi-error input can hide. Field-count cases check exact error counts. Batch cases check the indexes of rejected rows. Parsing checks the destination and rejects malformed and out-of-range quantities. The fixtures use ASCII, so the results do not establish agreement on Unicode length or every possible input.
 
 ## Measure
 
@@ -17,6 +32,7 @@ go run ./cmd/bench
 go run ./cmd/bench --go 1.24.13
 go run ./cmd/bench --library zog --version v0.24.0
 go run ./cmd/bench --workload complex
+go run ./cmd/bench --workload serial/import/10
 go run ./cmd/bench --library zog --workload serial/parse/valid --refresh
 go run ./cmd/bench --build-workers 4 --workers 1
 npm run measure -- --workers 4
@@ -27,7 +43,7 @@ npm run measure -- --workers 4
 - **Timing** defaults to one version at a time. Use `--workers 4` for faster exploratory runs. Concurrent versions compete for resources, so use one worker on a quiet machine for publication. This flag is independent of Go’s parallel workloads, which use four logical processors within one version.
 - **Caching** uses one JSON file per environment, library and version under [benchmarks/results](benchmarks/results). Each workload records a fingerprint, date and samples. A completed version is saved atomically. If interrupted, repeat the command to resume. A fully cached run leaves the files untouched.
 
-The environment contains CPU model, OS, architecture, Go and Node versions, and timing worker count. A different environment gets its own directory. Zod shares a cache across Go compilers because it only uses Node.js. Build concurrency does not affect the cache key. A changed adapter invalidates versions using its files. Changing a shared input invalidates cases using that input, including schema creation for nested structs and parsing for flat forms. A harness-wide change can invalidate all Go workloads.
+The environment contains CPU model, OS, architecture, Go and Node versions, and timing worker count. A different environment gets its own directory. Zod shares a cache across Go compilers because it only uses Node.js. Build concurrency does not affect the cache key. A changed adapter invalidates versions using its files. Changing a shared input invalidates cases using that input, including schema creation for nested structs and parsing for flat forms. The separate `extended.go` and `extended_test.go` files only invalidate the new serial cases. The core harness and shared adapter helpers can affect multiple workloads.
 
 To inspect a different environment locally, complete the measurements for that environment and use the same compiler and worker count when exporting. A local export includes one compiler.
 
@@ -43,6 +59,8 @@ To publish another compiler, measure on the same machine with the same settings 
 The [suite](benchmarks/suite.json) lists libraries, workloads and timing settings. Add a library release to its `library.json`, for example [Zog](benchmarks/testdata/zog/library.json), then run `npm run measure -- --go <version>` for each published compiler followed by `npm run build`. The Zod reference uses the version in `package-lock.json`.
 
 Every version must match exactly one semantic version range. A range selects the files compiled together and declares supported scenarios. It can override the library’s `module` for a new Go major version. For example, Zog before v0.22 uses `adapter.go` with `map.go`. From v0.22 the runner selects `list.go` instead. When an API changes, add a range and the source files needed for that API. Keep the old range and the shared benchmark inputs intact.
+
+The [additional serial cases](benchmarks/testdata/workloads/extended_test.go) have named inputs listed under `extended` in the suite. Register the scenario in each participating adapter’s `capabilities`, add it to `assisted` when the adapter performs part of the work, and implement its check in `extended.go`. Use `unsupported` for version-specific exclusions and their reasons.
 
 An unsupported scenario is absent from that release’s results. The site labels unsupported versions, selects the newest compatible release and leaves gaps in history. A missing result for a declared capability fails the build.
 
@@ -66,13 +84,29 @@ The six shared serial and parallel scenarios also run in JavaScript with Zod `sa
 
 For named inputs the harness checks pass or fail before timing. Libraries differ in error collection and short-circuiting. Zog returns issues to its pool on the original string, slice, typed struct, ten-rule and schema creation cases. The generated structs and flat forms measure the validation or parsing call without explicit collection.
 
+### Additional serial workloads
+
+Each operation includes the entire request or batch. The runner prepares fixtures and reusable schemas outside the timed loop. All products have a 3–12 character SKU and a quantity from 1 to 100. The registration, position, error collection and import benchmarks use shared Go logic in addition to the library calls.
+
+| Scenario | Inputs and work per operation |
+| --- | --- |
+| `collection` | Validate a basket with 1, 10, 100 or 1,000 products through the library’s nested collection API. |
+| `depth` | Validate 1, 3, 6 or 10 linked structs. Each level checks a string. |
+| `position` | Stop on the first bad quantity at row 1, 13 or 25 of a 25-row batch. |
+| `collectionMode` | Five bad rows in the same 25-row batch. Record the first failing index or all five using the same outer loop. |
+| `optional` | Populate 0%, 50% or 100% of six optional strings. Empty strings count as absent. |
+| `coerce` | Zog parses a map into a reused typed product. The quantity is the string `2` or `two`. |
+| `registration` | Email, eight-character minimum password, confirmation and optional nickname. Shared code checks for a digit and a matching confirmation. The invalid request has a mismatch. |
+| `checkout` | Shipping city and ZIP length, three products and a coupon. The invalid order has a bad quantity on item two. |
+| `import` | Collect all invalid indexes in 200 rows with 0%, 1%, 10%, 50% or 100% evenly distributed bad quantities. |
+
 ## Use the data
 
 The site builds from the same JSON it publishes at `results.json`. No browser or Go installation is needed to read it.
 
 - `run` records the machine, Node version, target duration in milliseconds, processor settings, worker count and sample count.
 - `workloads` describes each key by scenario and execution mode, with either an input label or field and error counts.
-- `compilers` lists each exact `go` version and its `revisions`. A revision requiring newer Go has a `requiresGo` field and empty results. Each measured revision contains the Go library, module path, version, module revision date, capabilities and the `measured` dates and `results` keyed by workload. Each sample keeps its iteration count, `ns/op`, `B/op` and `allocs/op` together. Zog-only scenarios are absent for other libraries.
+- `compilers` lists each exact `go` version and its `revisions`. A revision requiring newer Go has a `requiresGo` field and empty results. Each measured revision contains the Go library, module path, version, module revision date, capabilities and the `measured` dates and `results` keyed by workload. Each sample keeps its iteration count, `ns/op`, `B/op` and `allocs/op` together. The optional `assisted` array lists scenarios with custom logic, and `unsupported` maps excluded scenarios to their reasons.
 - `zod` contains the JavaScript library version, measurement dates and results with iterations and `ns/op`. Each batch includes 100 calls. A warmup sample is discarded.
 
 For example, read every measured Go version’s serial timings for the valid nested struct with jq.
@@ -89,4 +123,6 @@ The site computes medians and observed ranges from the samples. Relative values 
 - The mixed struct uses the tagged 5–10 range across libraries so both fields in the invalid input fail. The nested color choices are red and green throughout.
 - Ozzo checks nested fields against their owning structs and uses explicit required checks where zero values would skip rules. Its ten-rule case now uses all ten minimum lengths with no upper bound. The invalid string is one character long so empty-value handling cannot skip the checks.
 - The filled form uses a valid version 4 UUID and an unhyphenated ISBN-10. The city rules accept multiword cities, Ozzo receives individual city choices and govalidator uses its native range and membership tags. The JSON keys match the Zog Parse input.
+- The Zog adapter verifies the ISBN-10 checksum after the schema checks its format. It enforces nonempty form strings during parsing. The 2020 govalidator revision accepts an empty required name and handles empty optional strings differently. It is excluded from flat forms, registration and optional fields.
+- The nested pointer is optional. Ozzo skips its child when absent. The nested minimum, integer and color checks now reject empty or zero input consistently.
 - Older Zog versions expose the first issue twice. The adapter excludes the alias before recycling issues. Newer versions use the list API.

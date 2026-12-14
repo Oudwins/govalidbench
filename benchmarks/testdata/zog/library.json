@@ -18,7 +18,8 @@
       "range": ">=0.17.0 <0.22.0",
       "files": [
         "adapter.go",
-        "map.go"
+        "map.go",
+        "extended.go"
       ],
       "capabilities": [
         "string",
@@ -30,14 +31,32 @@
         "fields",
         "flat",
         "parse",
-        "create"
+        "create",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "optional",
+        "coerce",
+        "registration",
+        "checkout",
+        "import"
+      ],
+      "assisted": [
+        "flat",
+        "parse",
+        "position",
+        "collectionMode",
+        "registration",
+        "import"
       ]
     },
     {
       "range": ">=0.22.0 <0.25.0",
       "files": [
         "adapter.go",
-        "list.go"
+        "list.go",
+        "extended.go"
       ],
       "capabilities": [
         "string",
@@ -49,7 +68,24 @@
         "fields",
         "flat",
         "parse",
-        "create"
+        "create",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "optional",
+        "coerce",
+        "registration",
+        "checkout",
+        "import"
+      ],
+      "assisted": [
+        "flat",
+        "parse",
+        "position",
+        "collectionMode",
+        "registration",
+        "import"
       ]
     }
   ]

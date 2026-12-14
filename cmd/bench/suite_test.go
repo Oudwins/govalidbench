@@ -75,3 +75,34 @@ func TestCompilerRequirementCache(t *testing.T) {
 		}
 	}
 }
+
+func TestExtendedWorkloadCache(t *testing.T) {
+	s := suite{Samples: 1, Duration: 50, CPUs: map[string]int{"serial": 1}}
+	a := adapter{Files: []string{"adapter.go", "extended.go"}, Capabilities: []string{"string", "position"}}
+	files := map[string][]byte{"extended.go": []byte("old")}
+	core := workload{Key: "serial/string/valid", Mode: "serial", Scenario: "string", Input: "valid"}
+	extra := workload{Key: "serial/position/last", Mode: "serial", Scenario: "position", Input: "last", Extended: true}
+	cases := []workload{core, extra}
+	path := t.TempDir() + "/release.json"
+	cached := cache{release: release{Library: "validator", Version: "v10.30.6", Revision: "2026-10-29"}, Results: map[string]entry{}}
+	for _, w := range cases {
+		cached.Results[w.Key] = entry{Fingerprint: s.fingerprint(w, inputs{}, files, a, false), Measured: "2026-12-14", Samples: []sample{{Iterations: 1, Time: 1, Bytes: new(int64), Allocs: new(int64)}}}
+	}
+	if err := save(path, cached); err != nil {
+		t.Fatal(err)
+	}
+	files["extended.go"] = []byte("new")
+	for _, check := range []bool{false, true} {
+		j := job{adapter: a, path: path, files: files, cache: cache{release: cached.release}}
+		if err := j.plan(s, inputs{}, cases, options{check: check}); err != nil {
+			t.Fatal(err)
+		}
+		want := cases[1:]
+		if check {
+			want = cases
+		}
+		if !slices.Equal(j.pending, want) {
+			t.Fatalf("check=%t: got %v, want %v", check, j.pending, want)
+		}
+	}
+}

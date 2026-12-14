@@ -21,6 +21,18 @@ const schemas = {
   rules: z.string().min(1).min(2).min(3).min(4).min(5).min(6).min(7).min(8).min(9).min(10),
 }
 
+if (check) {
+  for (const [name, patch] of [
+    ['simple', { string: 'x' }], ['simple', { int: 11 }],
+    ['complex', { email: 'bad' }], ['complex', { url: 'bad url' }],
+    ['complex', { color: 'purple' }], ['complex', { sub: { test: 'x' } }],
+  ]) {
+    if (workloads.some(w => w.scenario === name) && schemas[name].safeParse({ ...inputs.valid[name], ...patch }).success) {
+      throw new Error(`Expected ${name} to reject ${JSON.stringify(patch)}`)
+    }
+  }
+}
+
 function measureZod() {
   const results = {}
   for (const { scenario, input, key } of workloads) {

@@ -21,6 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: go run ./cmd/bench --check
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
