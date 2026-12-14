@@ -23,6 +23,16 @@ type options struct {
 }
 
 func main() {
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "compare", "profile", "history":
+			if err := localCommand(os.Args[1], os.Args[2:]); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		}
+	}
 	var o options
 	flag.StringVar(&o.compiler, "go", "", "exact benchmark compiler, e.g. 1.24.13 (defaults to the runner's Go version)")
 	flag.StringVar(&o.library, "library", "", "one library, e.g. zog")
@@ -96,7 +106,7 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 					return nil, nil, fmt.Errorf("%s %s: unknown workload %s", name, v, capability)
 				}
 			}
-			files, err := sources(name, a)
+			files, err := sources(os.DirFS("benchmarks"), name, a)
 			if err != nil {
 				return nil, nil, err
 			}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoValidBench · Local experiments</title>
+<style>
+/* styles */
+.controls { flex-wrap: wrap }
+.controls label { display: grid; gap: 4px; max-width: 100% }
+.controls select { width: 100% }
+#runs { margin-top: 20px; overflow-x: auto }
+table { min-width: 720px }
+#runs th:first-child { width: 26% }
+#runs th:nth-child(2) { width: 14% }
+#runs th:nth-child(3) { width: 28% }
+#runs th, #runs td { border-bottom: 1px solid var(--line); vertical-align: middle; padding: 12px 10px }
+#runs thead th { display: table-cell }
+#runs small { display: block; color: var(--muted); font-weight: 440 }
+#runs td:nth-child(3) { text-align: left }
+#runs td:last-child { font-weight: 600 }
+#runs tr.best { background: #edf8f4 }
+.bar { display: inline-block; height: 12px; background: #3262da; border-radius: 3px }
+.original .bar { background: #899791 }
+.best .bar { background: var(--accent) }
+.improved { color: var(--accent) }
+.regressed { color: #b03145 }
+#runs th, pre { overflow-wrap: anywhere }
+pre { white-space: pre-wrap }
+details { margin: 12px 0 0; padding: 12px 0; border-bottom: none }
+@media (max-width: 720px) {
+  #runs table { min-width: 0; font-size: 12px }
+  #runs thead { display: none }
+  #runs tr { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; border-bottom: 1px solid var(--line); padding: 8px }
+  #runs td, #runs th { width: auto; border: none; padding: 4px 0 }
+  #runs th:first-child { width: auto; grid-column: span 2 }
+  #runs td:nth-child(3) { grid-column: 1 / -1 }
+  #runs td:nth-child(4) { text-align: left; grid-column: span 2 }
+  #runs td:nth-child(4)::before { content: 'vs. run base ' }
+}
+</style>
+<header><nav><strong class="brand">GoValidBench</strong>Local experiments</nav></header>
+<main>
+  <div class="intro"><div><h1 id="title"></h1><p id="scope"></p></div></div>
+  <div class="controls">
+    <label>Workload<select id="workload"></select></label>
+    <label>Metric<select id="metric"><option>ns/op</option><option>B/op</option><option>allocs/op</option></select></label>
+    <label>Highlight candidate<select id="best"><option value="">None</option></select></label>
+  </div>
+  <div id="runs">
+    <table>
+      <thead><tr><th>Experiment</th><th>Median</th><th></th><th>vs. run base</th><th>Result</th></tr></thead>
+      <tbody id="experiments"></tbody>
+    </table>
+  </div>
+  <p class="note">Lower is better. Bars compare medians. Each delta and result uses that run’s own baseline. Quick results are provisional.</p>
+  <div class="heading"><h2>Experiment log</h2></div>
+  <section id="log"></section>
+</main>
+<script>
+const reports = /* experiments */
+const get = id => document.getElementById(id)
+const short = id => id.slice(4, 14)
+const keys = new Set()
+get('title').textContent = reports[0].library + ' performance'
+get('scope').textContent = reports[0].go + ' · ' + reports.length + ' experiments'
+for (const [i, r] of reports.entries()) {
+  r.name = '#' + (i + 1) + ' ' + (r.label || short(r.candidate))
+  if (r.results) {
+    get('best').add(new Option(r.name))
+    for (const row of r.results) keys.add(row.workload)
+  }
+  const details = document.createElement('details')
+  const summary = document.createElement('summary')
+  const text = document.createElement('pre')
+  summary.textContent = [r.name, r.profile, r.verdict, new Date(r.started).toLocaleString()].join(' · ')
+  text.textContent = r.error || JSON.stringify(r, null, 2)
+  details.append(summary, text)
+  get('log').prepend(details)
+}
+for (const key of keys) get('workload').add(new Option(key))
+function draw() {
+  const rows = get('experiments')
+  rows.replaceChildren()
+  const matches = reports.flatMap(r => (r.results || [])
+    .filter(v => v.metric === get('metric').value && v.workload === get('workload').value)
+    .map(v => ({ r, v })))
+  if (!matches.length) return
+  const first = matches[0]
+  const max = Math.max(first.v.base, ...matches.map(({v}) => v.candidate))
+  function add(name, hint, value, className, change, verdict) {
+    const row = rows.insertRow()
+    row.className = className
+    const label = document.createElement('th')
+    const note = document.createElement('small')
+    note.textContent = hint
+    label.append(name, note)
+    row.append(label)
+    row.insertCell().textContent = value.toLocaleString('en-US')
+    const bar = document.createElement('span')
+    bar.className = 'bar'
+    bar.style.width = (max ? value / max * 100 : 0) + '%'
+    row.insertCell().append(bar)
+    row.insertCell().textContent = change
+    const result = row.insertCell()
+    result.className = verdict
+    result.textContent = verdict
+  }
+  add('First baseline', short(first.r.baseline), first.v.base, 'original', '—', '—')
+  for (const {r, v} of matches) {
+    const change = v.delta_pct == null ? 'new' : v.delta_pct.toFixed(2) + '%'
+    add(r.name, r.profile + ' · vs ' + short(r.baseline), v.candidate,
+      r.name === get('best').value ? 'best' : '', change, v.verdict)
+  }
+}
+document.addEventListener('change', draw)
+draw()
+</script>
+</html>

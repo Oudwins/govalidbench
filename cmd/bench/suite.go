@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -161,20 +162,20 @@ func load(path string, v any) error {
 	return nil
 }
 
-func sources(lib string, a adapter) (map[string][]byte, error) {
+func sources(root fs.FS, lib string, a adapter) (map[string][]byte, error) {
 	files := map[string][]byte{}
 	for _, name := range a.Files {
 		if filepath.Base(name) != name {
 			return nil, fmt.Errorf("invalid adapter filename %s", name)
 		}
-		b, err := os.ReadFile(filepath.Join(fixtures, lib, name))
+		b, err := fs.ReadFile(root, "testdata/"+lib+"/"+name)
 		if err != nil {
 			return nil, err
 		}
 		files[name] = b
 	}
 	if lib != "zod" {
-		shared, err := os.ReadDir(fixtures + "/workloads")
+		shared, err := fs.ReadDir(root, "testdata/workloads")
 		if err != nil {
 			return nil, err
 		}
@@ -183,7 +184,7 @@ func sources(lib string, a adapter) (map[string][]byte, error) {
 			if !strings.HasSuffix(name, ".go") && name != "inputs.json" {
 				continue
 			}
-			b, err := os.ReadFile(filepath.Join(fixtures, "workloads", name))
+			b, err := fs.ReadFile(root, "testdata/workloads/"+name)
 			if err != nil {
 				return nil, err
 			}

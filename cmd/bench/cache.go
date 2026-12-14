@@ -39,15 +39,11 @@ func (e entry) valid(count int, js bool) bool {
 	if e.Measured == "" || len(e.Samples) != count {
 		return false
 	}
-	for _, s := range e.Samples {
-		if s.Iterations < 1 || s.Time <= 0 {
-			return false
-		}
-		if !js && (s.Bytes == nil || *s.Bytes < 0 || s.Allocs == nil || *s.Allocs < 0) {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(e.Samples, func(s sample) bool { return !s.valid(js) })
+}
+
+func (s sample) valid(js bool) bool {
+	return s.Iterations > 0 && s.Time > 0 && (js || (s.Bytes != nil && *s.Bytes >= 0 && s.Allocs != nil && *s.Allocs >= 0))
 }
 
 type release struct {
