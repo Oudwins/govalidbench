@@ -21,12 +21,18 @@ type suite struct {
 	CPUs       map[string]int `json:"gomaxprocs"`
 	Parallel   []string       `json:"parallel"`
 	SerialOnly []string       `json:"serialOnly"`
+	Extended   []struct {
+		Scenario string   `json:"scenario"`
+		Inputs   []string `json:"inputs"`
+	} `json:"extended"`
 }
 type adapter struct {
 	Range        string
 	Module       string
 	Files        []string
 	Capabilities []string
+	Assisted     []string
+	Unsupported  map[string]string
 }
 type library struct {
 	Module   string
@@ -69,6 +75,7 @@ type workload struct {
 	Input    string `json:"input,omitempty"`
 	Fields   int    `json:"fields,omitempty"`
 	Errors   *int   `json:"errors,omitempty"`
+	Extended bool   `json:"extended,omitempty"`
 }
 
 type inputs struct {
@@ -97,6 +104,11 @@ func (s suite) workloads(sizes []int) []workload {
 			out = append(out, workload{Key: fmt.Sprintf("serial/fields=%d/errors=%d", size, n), Mode: "serial", Scenario: "fields", Fields: size, Errors: &n})
 		}
 	}
+	for _, group := range s.Extended {
+		for _, input := range group.Inputs {
+			out = append(out, workload{Key: "serial/" + group.Scenario + "/" + input, Mode: "serial", Scenario: group.Scenario, Input: input, Extended: true})
+		}
+	}
 	return out
 }
 
@@ -117,11 +129,15 @@ func (s suite) fingerprint(w workload, data inputs, files map[string][]byte, a a
 		input = data.Invalid[name]
 	}
 	parts := []any{w, s.Samples, s.Duration, input}
-	if !js {
+	if w.Extended {
+		parts = append(parts, s.CPUs[w.Mode], files["extended_test.go"])
+	} else if !js {
 		parts = append(parts, s.CPUs[w.Mode], files["suite_test.go"], files[name+".go"])
 	}
 	for _, file := range a.Files {
-		parts = append(parts, files[file])
+		if w.Extended || file != "extended.go" {
+			parts = append(parts, files[file])
+		}
 	}
 	return digest(parts)
 }

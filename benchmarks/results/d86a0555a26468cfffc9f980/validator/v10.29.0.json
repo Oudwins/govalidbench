@@ -13,132 +13,132 @@
   },
   "results": {
     "parallel/complex/invalid": {
-      "fingerprint": "f91e6f4db39ecb26334a776b",
+      "fingerprint": "00879b22f9380866012a3117",
       "measured": "2026-12-14",
       "samples": [
         {
-          "iterations": 42429,
-          "ns/op": 1383,
+          "iterations": 38734,
+          "ns/op": 1345,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 46171,
-          "ns/op": 1337,
+          "iterations": 48602,
+          "ns/op": 1243,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 44194,
-          "ns/op": 1353,
+          "iterations": 43346,
+          "ns/op": 1277,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 41538,
-          "ns/op": 1426,
+          "iterations": 46021,
+          "ns/op": 1321,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 43528,
-          "ns/op": 1377,
+          "iterations": 48924,
+          "ns/op": 1301,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 42598,
-          "ns/op": 1418,
+          "iterations": 47365,
+          "ns/op": 1313,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 42310,
-          "ns/op": 1356,
+          "iterations": 41920,
+          "ns/op": 1318,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 46898,
-          "ns/op": 1333,
+          "iterations": 46315,
+          "ns/op": 1361,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 43543,
-          "ns/op": 1317,
+          "iterations": 46922,
+          "ns/op": 1367,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 45634,
-          "ns/op": 1316,
+          "iterations": 43765,
+          "ns/op": 1321,
           "B/op": 2608,
           "allocs/op": 49
         }
       ]
     },
     "parallel/complex/valid": {
-      "fingerprint": "ba640dc65fea1baabf4c21b6",
+      "fingerprint": "582437427a78e1c64bae4f36",
       "measured": "2026-12-14",
       "samples": [
         {
-          "iterations": 69556,
-          "ns/op": 758.2,
+          "iterations": 117032,
+          "ns/op": 540.2,
           "B/op": 234,
           "allocs/op": 6
         },
         {
-          "iterations": 87195,
-          "ns/op": 676.3,
-          "B/op": 235,
-          "allocs/op": 6
-        },
-        {
-          "iterations": 91263,
-          "ns/op": 656.2,
+          "iterations": 105530,
+          "ns/op": 577.8,
           "B/op": 233,
           "allocs/op": 6
         },
         {
-          "iterations": 93364,
-          "ns/op": 623.7,
+          "iterations": 112492,
+          "ns/op": 545.5,
           "B/op": 234,
           "allocs/op": 6
         },
         {
-          "iterations": 95228,
-          "ns/op": 689.7,
-          "B/op": 235,
+          "iterations": 109837,
+          "ns/op": 588.8,
+          "B/op": 233,
           "allocs/op": 6
         },
         {
-          "iterations": 85510,
-          "ns/op": 724.9,
-          "B/op": 235,
-          "allocs/op": 6
-        },
-        {
-          "iterations": 93004,
-          "ns/op": 677.4,
-          "B/op": 235,
-          "allocs/op": 6
-        },
-        {
-          "iterations": 83260,
-          "ns/op": 671.3,
+          "iterations": 103212,
+          "ns/op": 557,
           "B/op": 234,
           "allocs/op": 6
         },
         {
-          "iterations": 94203,
-          "ns/op": 639.2,
-          "B/op": 235,
+          "iterations": 102200,
+          "ns/op": 582.4,
+          "B/op": 233,
           "allocs/op": 6
         },
         {
-          "iterations": 93200,
-          "ns/op": 656.4,
+          "iterations": 83731,
+          "ns/op": 604.4,
+          "B/op": 234,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 102848,
+          "ns/op": 586.7,
+          "B/op": 234,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 97477,
+          "ns/op": 597.1,
+          "B/op": 234,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 101341,
+          "ns/op": 590.3,
           "B/op": 234,
           "allocs/op": 6
         }
@@ -804,135 +804,927 @@
         }
       ]
     },
-    "serial/complex/invalid": {
-      "fingerprint": "3d3d273abbcd5c0553febfa1",
+    "serial/checkout/invalid": {
+      "fingerprint": "892e120c126e95b9d60d1f53",
       "measured": "2026-12-14",
       "samples": [
         {
-          "iterations": 17048,
-          "ns/op": 3531,
+          "iterations": 52346,
+          "ns/op": 1511,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43166,
+          "ns/op": 1454,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 48469,
+          "ns/op": 1453,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 42670,
+          "ns/op": 1537,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 42508,
+          "ns/op": 1466,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 45489,
+          "ns/op": 1494,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 42630,
+          "ns/op": 1464,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 45880,
+          "ns/op": 1490,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 42766,
+          "ns/op": 1447,
+          "B/op": 304,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 46078,
+          "ns/op": 1490,
+          "B/op": 304,
+          "allocs/op": 9
+        }
+      ]
+    },
+    "serial/checkout/valid": {
+      "fingerprint": "3413746b7330e7c2f2c9328c",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 59298,
+          "ns/op": 1044,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 59664,
+          "ns/op": 1125,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 59200,
+          "ns/op": 1057,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 61462,
+          "ns/op": 1015,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 61544,
+          "ns/op": 1034,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 60745,
+          "ns/op": 1045,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 61220,
+          "ns/op": 1051,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 60412,
+          "ns/op": 1062,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 60126,
+          "ns/op": 1025,
+          "B/op": 88,
+          "allocs/op": 4
+        },
+        {
+          "iterations": 61080,
+          "ns/op": 1064,
+          "B/op": 88,
+          "allocs/op": 4
+        }
+      ]
+    },
+    "serial/collection/1": {
+      "fingerprint": "9c5de78ec0f4cc56c8810b6f",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 156123,
+          "ns/op": 380.2,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 177420,
+          "ns/op": 376.7,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 179388,
+          "ns/op": 384.1,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 179875,
+          "ns/op": 398.8,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 181023,
+          "ns/op": 403.5,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 177091,
+          "ns/op": 401.7,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 176211,
+          "ns/op": 414.4,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 181084,
+          "ns/op": 411.9,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 177780,
+          "ns/op": 404,
+          "B/op": 72,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 179970,
+          "ns/op": 401.4,
+          "B/op": 72,
+          "allocs/op": 2
+        }
+      ]
+    },
+    "serial/collection/10": {
+      "fingerprint": "270a9e7209ac6313499c6946",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 25378,
+          "ns/op": 2529,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 24889,
+          "ns/op": 2660,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25584,
+          "ns/op": 2633,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25004,
+          "ns/op": 2645,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25726,
+          "ns/op": 2454,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25609,
+          "ns/op": 2394,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25718,
+          "ns/op": 2473,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25162,
+          "ns/op": 2469,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 24964,
+          "ns/op": 2415,
+          "B/op": 144,
+          "allocs/op": 11
+        },
+        {
+          "iterations": 25288,
+          "ns/op": 2396,
+          "B/op": 144,
+          "allocs/op": 11
+        }
+      ]
+    },
+    "serial/collection/100": {
+      "fingerprint": "fd78a3b4790c3dbe8ea8dea4",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 2666,
+          "ns/op": 23819,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2686,
+          "ns/op": 23735,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2625,
+          "ns/op": 24203,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2622,
+          "ns/op": 24212,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2586,
+          "ns/op": 23695,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2554,
+          "ns/op": 23344,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2574,
+          "ns/op": 23317,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2577,
+          "ns/op": 23115,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2624,
+          "ns/op": 23338,
+          "B/op": 1584,
+          "allocs/op": 101
+        },
+        {
+          "iterations": 2588,
+          "ns/op": 23579,
+          "B/op": 1584,
+          "allocs/op": 101
+        }
+      ]
+    },
+    "serial/collection/1000": {
+      "fingerprint": "bdd57a96db0d4e05d32b644f",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 260,
+          "ns/op": 245613,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 255,
+          "ns/op": 245448,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 258,
+          "ns/op": 238080,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 256,
+          "ns/op": 248422,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 254,
+          "ns/op": 249705,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 255,
+          "ns/op": 239866,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 259,
+          "ns/op": 247336,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 256,
+          "ns/op": 244996,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 253,
+          "ns/op": 237666,
+          "B/op": 15984,
+          "allocs/op": 1001
+        },
+        {
+          "iterations": 258,
+          "ns/op": 246526,
+          "B/op": 15984,
+          "allocs/op": 1001
+        }
+      ]
+    },
+    "serial/collectionMode/all": {
+      "fingerprint": "092b33754aaea866561524af",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 9598,
+          "ns/op": 8096,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 7467,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 9134,
+          "ns/op": 7038,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 7845,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 8190,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 9798,
+          "ns/op": 7839,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 7514,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 9555,
+          "ns/op": 7493,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 9886,
+          "ns/op": 7448,
+          "B/op": 1160,
+          "allocs/op": 29
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 7695,
+          "B/op": 1160,
+          "allocs/op": 29
+        }
+      ]
+    },
+    "serial/collectionMode/first": {
+      "fingerprint": "5b4fc0a1ac63be5863f9ee5a",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 72582,
+          "ns/op": 905.8,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 76419,
+          "ns/op": 972.7,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 73785,
+          "ns/op": 1037,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 71799,
+          "ns/op": 1047,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 77090,
+          "ns/op": 1079,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 75505,
+          "ns/op": 1030,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 76563,
+          "ns/op": 1060,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 76179,
+          "ns/op": 1045,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 76270,
+          "ns/op": 1062,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 76918,
+          "ns/op": 1054,
+          "B/op": 216,
+          "allocs/op": 6
+        }
+      ]
+    },
+    "serial/complex/invalid": {
+      "fingerprint": "4a166ed24077c1820ccbaaa8",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 17397,
+          "ns/op": 3448,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17078,
-          "ns/op": 3539,
+          "iterations": 17371,
+          "ns/op": 3456,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17336,
-          "ns/op": 3496,
+          "iterations": 17586,
+          "ns/op": 3432,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17334,
-          "ns/op": 3490,
+          "iterations": 17594,
+          "ns/op": 3460,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17404,
-          "ns/op": 3488,
+          "iterations": 17784,
+          "ns/op": 3446,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17226,
-          "ns/op": 3469,
+          "iterations": 17614,
+          "ns/op": 3452,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17242,
-          "ns/op": 3497,
+          "iterations": 17767,
+          "ns/op": 3448,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17342,
-          "ns/op": 3490,
+          "iterations": 17634,
+          "ns/op": 3463,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17372,
-          "ns/op": 3496,
+          "iterations": 17516,
+          "ns/op": 3447,
           "B/op": 2608,
           "allocs/op": 49
         },
         {
-          "iterations": 17607,
-          "ns/op": 3469,
+          "iterations": 17536,
+          "ns/op": 3443,
           "B/op": 2608,
           "allocs/op": 49
         }
       ]
     },
     "serial/complex/valid": {
-      "fingerprint": "0337ad9c896554a848fd23c2",
+      "fingerprint": "a12dd11c2e64aa6d12e0fb53",
       "measured": "2026-12-14",
       "samples": [
         {
-          "iterations": 32322,
-          "ns/op": 1920,
+          "iterations": 29077,
+          "ns/op": 1938,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 32862,
-          "ns/op": 1966,
+          "iterations": 34634,
+          "ns/op": 1828,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 33934,
-          "ns/op": 1993,
+          "iterations": 34110,
+          "ns/op": 1867,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 34138,
-          "ns/op": 2011,
+          "iterations": 34867,
+          "ns/op": 1866,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 33442,
-          "ns/op": 2017,
+          "iterations": 34534,
+          "ns/op": 1909,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 34356,
-          "ns/op": 2046,
+          "iterations": 34410,
+          "ns/op": 1943,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 33961,
-          "ns/op": 2032,
+          "iterations": 34623,
+          "ns/op": 1929,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 34041,
-          "ns/op": 2038,
+          "iterations": 34848,
+          "ns/op": 1946,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 34254,
-          "ns/op": 2042,
+          "iterations": 34378,
+          "ns/op": 1987,
           "B/op": 232,
           "allocs/op": 6
         },
         {
-          "iterations": 28982,
-          "ns/op": 2249,
+          "iterations": 34540,
+          "ns/op": 1981,
           "B/op": 232,
           "allocs/op": 6
+        }
+      ]
+    },
+    "serial/depth/1": {
+      "fingerprint": "703d13da97fc5facd0db8e0f",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 550992,
+          "ns/op": 111.9,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 564903,
+          "ns/op": 108.8,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 551062,
+          "ns/op": 109.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 554190,
+          "ns/op": 107.4,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 543910,
+          "ns/op": 108.3,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 550250,
+          "ns/op": 107.9,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 556380,
+          "ns/op": 108.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 558151,
+          "ns/op": 107.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 559861,
+          "ns/op": 108,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 549828,
+          "ns/op": 107.3,
+          "B/op": 0,
+          "allocs/op": 0
+        }
+      ]
+    },
+    "serial/depth/10": {
+      "fingerprint": "62f6ad7fadcd8698fb0552de",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 43422,
+          "ns/op": 1468,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43584,
+          "ns/op": 1492,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 42686,
+          "ns/op": 1530,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43434,
+          "ns/op": 1577,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43153,
+          "ns/op": 1642,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 42999,
+          "ns/op": 1724,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 41894,
+          "ns/op": 1722,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43197,
+          "ns/op": 1463,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43002,
+          "ns/op": 1490,
+          "B/op": 216,
+          "allocs/op": 9
+        },
+        {
+          "iterations": 43348,
+          "ns/op": 1521,
+          "B/op": 216,
+          "allocs/op": 9
+        }
+      ]
+    },
+    "serial/depth/3": {
+      "fingerprint": "f2d0144264eba4af3d1c23ae",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 136186,
+          "ns/op": 436.1,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 146596,
+          "ns/op": 436.6,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 146148,
+          "ns/op": 443,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 148057,
+          "ns/op": 469,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 147390,
+          "ns/op": 480.2,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 133230,
+          "ns/op": 476.3,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 148767,
+          "ns/op": 469.4,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 148731,
+          "ns/op": 481.7,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 145228,
+          "ns/op": 471,
+          "B/op": 48,
+          "allocs/op": 2
+        },
+        {
+          "iterations": 148878,
+          "ns/op": 482.7,
+          "B/op": 48,
+          "allocs/op": 2
+        }
+      ]
+    },
+    "serial/depth/6": {
+      "fingerprint": "6ad55065095aa733c685476d",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 72542,
+          "ns/op": 991.8,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73788,
+          "ns/op": 1032,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73093,
+          "ns/op": 1009,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73299,
+          "ns/op": 1068,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73100,
+          "ns/op": 866,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73459,
+          "ns/op": 967.2,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 74190,
+          "ns/op": 980.9,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 74168,
+          "ns/op": 993.5,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73711,
+          "ns/op": 1017,
+          "B/op": 120,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 73647,
+          "ns/op": 1016,
+          "B/op": 120,
+          "allocs/op": 5
         }
       ]
     },
@@ -1989,6 +2781,864 @@
           "ns/op": 2451,
           "B/op": 240,
           "allocs/op": 6
+        }
+      ]
+    },
+    "serial/import/0": {
+      "fingerprint": "1d03291af323ba915c1acfc5",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 1569,
+          "ns/op": 38305,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1592,
+          "ns/op": 38144,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1563,
+          "ns/op": 38197,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1584,
+          "ns/op": 38193,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1568,
+          "ns/op": 38193,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1578,
+          "ns/op": 37752,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1596,
+          "ns/op": 37721,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1591,
+          "ns/op": 37811,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1586,
+          "ns/op": 37665,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 1586,
+          "ns/op": 37652,
+          "B/op": 0,
+          "allocs/op": 0
+        }
+      ]
+    },
+    "serial/import/1": {
+      "fingerprint": "921f6f8678c13978470fca2c",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 1538,
+          "ns/op": 38377,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1548,
+          "ns/op": 38384,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1578,
+          "ns/op": 38166,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1566,
+          "ns/op": 38458,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1561,
+          "ns/op": 60567,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1308,
+          "ns/op": 42415,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1569,
+          "ns/op": 38391,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1563,
+          "ns/op": 38257,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1562,
+          "ns/op": 38293,
+          "B/op": 440,
+          "allocs/op": 12
+        },
+        {
+          "iterations": 1567,
+          "ns/op": 38267,
+          "B/op": 440,
+          "allocs/op": 12
+        }
+      ]
+    },
+    "serial/import/10": {
+      "fingerprint": "f5dd601b1d4c5c41c3102e68",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 1440,
+          "ns/op": 44350,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1441,
+          "ns/op": 44868,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1426,
+          "ns/op": 46599,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1431,
+          "ns/op": 48109,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1431,
+          "ns/op": 48837,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1413,
+          "ns/op": 51651,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1426,
+          "ns/op": 51912,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1419,
+          "ns/op": 51013,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1419,
+          "ns/op": 50114,
+          "B/op": 4664,
+          "allocs/op": 106
+        },
+        {
+          "iterations": 1416,
+          "ns/op": 50526,
+          "B/op": 4664,
+          "allocs/op": 106
+        }
+      ]
+    },
+    "serial/import/100": {
+      "fingerprint": "98fb3ffedd93951ac293898c",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 644,
+          "ns/op": 107489,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 610,
+          "ns/op": 104138,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 636,
+          "ns/op": 99812,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 634,
+          "ns/op": 98881,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 607,
+          "ns/op": 102820,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 636,
+          "ns/op": 99412,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 631,
+          "ns/op": 99201,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 643,
+          "ns/op": 119070,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 643,
+          "ns/op": 99759,
+          "B/op": 45690,
+          "allocs/op": 1009
+        },
+        {
+          "iterations": 622,
+          "ns/op": 101381,
+          "B/op": 45690,
+          "allocs/op": 1009
+        }
+      ]
+    },
+    "serial/import/50": {
+      "fingerprint": "cfbe14782e3cbc35a0b58ab8",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 1016,
+          "ns/op": 77032,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1044,
+          "ns/op": 78024,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1041,
+          "ns/op": 79335,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1033,
+          "ns/op": 77312,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1052,
+          "ns/op": 78328,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1050,
+          "ns/op": 77862,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1028,
+          "ns/op": 80642,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 997,
+          "ns/op": 79810,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1034,
+          "ns/op": 79208,
+          "B/op": 22841,
+          "allocs/op": 508
+        },
+        {
+          "iterations": 1040,
+          "ns/op": 78697,
+          "B/op": 22841,
+          "allocs/op": 508
+        }
+      ]
+    },
+    "serial/optional/0": {
+      "fingerprint": "d3e8e39ef6e70104fe6b57e0",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 384938,
+          "ns/op": 157,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 376801,
+          "ns/op": 160.8,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 381469,
+          "ns/op": 156.7,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 378878,
+          "ns/op": 155.8,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 385716,
+          "ns/op": 156,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 383392,
+          "ns/op": 160.7,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 386409,
+          "ns/op": 156,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 383152,
+          "ns/op": 156.1,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 363380,
+          "ns/op": 155.9,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 371055,
+          "ns/op": 159.8,
+          "B/op": 0,
+          "allocs/op": 0
+        }
+      ]
+    },
+    "serial/optional/100": {
+      "fingerprint": "f3cc05db3ec2ef662b922645",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 199462,
+          "ns/op": 298.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 200481,
+          "ns/op": 299.7,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 196474,
+          "ns/op": 300.3,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 200182,
+          "ns/op": 303.1,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 201078,
+          "ns/op": 302.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 199258,
+          "ns/op": 301.3,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 199258,
+          "ns/op": 299.7,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 196276,
+          "ns/op": 301.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 197890,
+          "ns/op": 299.9,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 200917,
+          "ns/op": 299.1,
+          "B/op": 0,
+          "allocs/op": 0
+        }
+      ]
+    },
+    "serial/optional/50": {
+      "fingerprint": "8f56bee698ef4777a5cc462f",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 240746,
+          "ns/op": 239.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 259800,
+          "ns/op": 236,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 260390,
+          "ns/op": 228.1,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 263109,
+          "ns/op": 236.1,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 249841,
+          "ns/op": 240.6,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 247203,
+          "ns/op": 237.7,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 247630,
+          "ns/op": 240.2,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 243697,
+          "ns/op": 241.2,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 251737,
+          "ns/op": 240.4,
+          "B/op": 0,
+          "allocs/op": 0
+        },
+        {
+          "iterations": 251649,
+          "ns/op": 241.4,
+          "B/op": 0,
+          "allocs/op": 0
+        }
+      ]
+    },
+    "serial/position/first": {
+      "fingerprint": "082c73fc5507965168a20623",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 147546,
+          "ns/op": 498.6,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 160941,
+          "ns/op": 512.2,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 155386,
+          "ns/op": 519.9,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 154682,
+          "ns/op": 521.7,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 153922,
+          "ns/op": 520.6,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 156393,
+          "ns/op": 518.5,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 154617,
+          "ns/op": 515.6,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 157944,
+          "ns/op": 519.9,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 157198,
+          "ns/op": 509.2,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 158476,
+          "ns/op": 507.5,
+          "B/op": 216,
+          "allocs/op": 6
+        }
+      ]
+    },
+    "serial/position/last": {
+      "fingerprint": "e78c0df770ca8acdbacb7441",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 12088,
+          "ns/op": 4966,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12026,
+          "ns/op": 4985,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12145,
+          "ns/op": 4934,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12114,
+          "ns/op": 4980,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12117,
+          "ns/op": 4954,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 5035,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 10000,
+          "ns/op": 5014,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12148,
+          "ns/op": 4961,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12183,
+          "ns/op": 4936,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 12256,
+          "ns/op": 4901,
+          "B/op": 216,
+          "allocs/op": 6
+        }
+      ]
+    },
+    "serial/position/middle": {
+      "fingerprint": "d3b05c2f7e784843699bce9e",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 22431,
+          "ns/op": 2753,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22770,
+          "ns/op": 3205,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22914,
+          "ns/op": 2754,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22974,
+          "ns/op": 3163,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22429,
+          "ns/op": 3141,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22346,
+          "ns/op": 3245,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 20217,
+          "ns/op": 3511,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 20174,
+          "ns/op": 3408,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22035,
+          "ns/op": 2761,
+          "B/op": 216,
+          "allocs/op": 6
+        },
+        {
+          "iterations": 22058,
+          "ns/op": 2750,
+          "B/op": 216,
+          "allocs/op": 6
+        }
+      ]
+    },
+    "serial/registration/invalid": {
+      "fingerprint": "006c41dd1c94710f0347bd47",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 58641,
+          "ns/op": 1079,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58660,
+          "ns/op": 1061,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58134,
+          "ns/op": 1078,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 57949,
+          "ns/op": 1092,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 59098,
+          "ns/op": 1073,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58776,
+          "ns/op": 1072,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 59205,
+          "ns/op": 1090,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58650,
+          "ns/op": 1070,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58837,
+          "ns/op": 1052,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 57894,
+          "ns/op": 1080,
+          "B/op": 96,
+          "allocs/op": 5
+        }
+      ]
+    },
+    "serial/registration/valid": {
+      "fingerprint": "242ec6d740a40fa86ed37998",
+      "measured": "2026-12-14",
+      "samples": [
+        {
+          "iterations": 54836,
+          "ns/op": 1123,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58850,
+          "ns/op": 1081,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 57572,
+          "ns/op": 1077,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58411,
+          "ns/op": 1071,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58756,
+          "ns/op": 1052,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 57794,
+          "ns/op": 1082,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 59281,
+          "ns/op": 1081,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58690,
+          "ns/op": 1076,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58118,
+          "ns/op": 1049,
+          "B/op": 96,
+          "allocs/op": 5
+        },
+        {
+          "iterations": 58702,
+          "ns/op": 1074,
+          "B/op": 96,
+          "allocs/op": 5
         }
       ]
     },

@@ -48,9 +48,11 @@ func scenarios(v *Input, parallel bool, run register) {
 			validation.Field(&s.Url, is.URL),
 			validation.Field(&s.Int, validation.Required, validation.Min(3), validation.Max(10)),
 			validation.Field(&s.Color, validation.Required, validation.In("red", "green")),
-			validation.Field(&s.Sub, validation.Required),
 			validation.Field(&s.Anonymous, validation.Required))
-		sub := validation.ValidateStruct(s.Sub, validation.Field(&s.Sub.Test, validation.Length(5, 10)))
+		var sub error
+		if s.Sub != nil {
+			sub = validation.ValidateStruct(s.Sub, validation.Field(&s.Sub.Test, validation.Length(5, 10)))
+		}
 		anon := validation.ValidateStruct(&s.Anonymous, validation.Field(&s.Anonymous.A, validation.Length(5, 10)))
 		return root == nil && sub == nil && anon == nil
 	})

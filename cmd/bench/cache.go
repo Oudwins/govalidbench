@@ -85,7 +85,7 @@ func (j *job) plan(s suite, data inputs, workloads []workload, o options) error 
 		if saved.Module == j.Module && (j.js() || saved.Revision != "") {
 			if saved.RequiresGo == "" {
 				j.cache = saved
-			} else if !o.refresh && !j.js() && version.Compare(saved.RequiresGo, j.Environment.Go) > 0 {
+			} else if !o.check && !o.refresh && !j.js() && version.Compare(saved.RequiresGo, j.Environment.Go) > 0 {
 				j.cache = saved
 				return nil
 			}
@@ -104,7 +104,7 @@ func (j *job) plan(s suite, data inputs, workloads []workload, o options) error 
 			continue
 		}
 		e := j.Results[w.Key]
-		if o.refresh || e.Fingerprint != hash || !e.valid(s.Samples, j.js()) {
+		if o.check || o.refresh || e.Fingerprint != hash || !e.valid(s.Samples, j.js()) {
 			j.pending = append(j.pending, w)
 		}
 	}
@@ -139,6 +139,8 @@ func save(path string, v any) error {
 
 type revision struct {
 	release
+	Assisted     []string            `json:"assisted,omitempty"`
+	Unsupported  map[string]string   `json:"unsupported,omitempty"`
 	Capabilities []string            `json:"capabilities"`
 	Measured     map[string]string   `json:"measured"`
 	Results      map[string][]sample `json:"results"`
@@ -176,9 +178,11 @@ func export(path string, s suite, published publication) error {
 			if len(j.pending) > 0 {
 				return fmt.Errorf("%s %s: missing or outdated %s, run npm run measure -- --go %s", j.Library, j.Version, j.pending[0].Key, name)
 			}
-			r := revision{j.release, j.adapter.Capabilities, map[string]string{}, map[string][]sample{}}
-			if j.RequiresGo != "" {
-				r.Capabilities = []string{}
+			r := revision{release: j.release, Capabilities: []string{}, Measured: map[string]string{}, Results: map[string][]sample{}}
+			if j.RequiresGo == "" {
+				r.Capabilities = j.adapter.Capabilities
+				r.Assisted = j.adapter.Assisted
+				r.Unsupported = j.adapter.Unsupported
 			}
 			for key := range j.fingerprints {
 				e := j.Results[key]

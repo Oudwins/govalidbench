@@ -14,7 +14,8 @@
     {
       "range": ">=10.24.0 <11.0.0",
       "files": [
-        "adapter.go"
+        "adapter.go",
+        "extended.go"
       ],
       "capabilities": [
         "string",
@@ -24,7 +25,21 @@
         "complex",
         "rules",
         "fields",
-        "flat"
+        "flat",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "optional",
+        "registration",
+        "checkout",
+        "import"
+      ],
+      "assisted": [
+        "position",
+        "collectionMode",
+        "registration",
+        "import"
       ]
     }
   ]

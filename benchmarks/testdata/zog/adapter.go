@@ -28,13 +28,13 @@ func newComplex() *z.StructSchema {
 	return z.Struct(
 		z.Schema{
 			"Len":    z.String().Len(10),
-			"Min":    z.String().Min(1),
+			"Min":    z.String().Required().Min(1),
 			"Max":    z.String().Max(10),
 			"MinMax": z.String().Min(1).Max(10),
 			"Email":  z.String().Email(),
 			"Url":    z.String().URL(),
-			"Int":    z.Int().GTE(3).LTE(10),
-			"Color":  z.String().OneOf([]string{"red", "green"}),
+			"Int":    z.Int().Required().GTE(3).LTE(10),
+			"Color":  z.String().Required().OneOf([]string{"red", "green"}),
 			"Sub": z.Ptr(z.Struct(z.Schema{
 				"Test": z.String().Min(5).Max(10),
 			})),
@@ -47,22 +47,35 @@ func newComplex() *z.StructSchema {
 
 var isbnRegex = regexp.MustCompile(`^(?:[0-9]{9}X|[0-9]{10})$`)
 
+// The schema checks the ten-character format before this checksum.
+func isbnChecksum(s string) bool {
+	sum := 0
+	for i := 0; i < 9; i++ {
+		sum += (i + 1) * int(s[i]-'0')
+	}
+	last := int(s[9] - '0')
+	if s[9] == 'X' {
+		last = 10
+	}
+	return (sum+10*last)%11 == 0
+}
+
 var cities = []string{"New York", "Los Angeles", "Chicago", "Houston", "Phoenix"}
 
 var flat = z.Struct(
 	z.Schema{
 		"id":        z.String().Required().UUID(),
-		"name":      z.String().Required(),
+		"name":      z.String().Required().Min(1),
 		"email":     z.String().Required().Email(),
 		"age":       z.Int().Required().GTE(18).LTE(100),
 		"isbn":      z.String().Required().Match(isbnRegex),
-		"address":   z.String().Required(),
+		"address":   z.String().Required().Min(1),
 		"city":      z.String().Required().OneOf(cities),
-		"state":     z.String().Required(),
-		"zipCode":   z.String().Required(),
-		"country":   z.String().Required(),
+		"state":     z.String().Required().Min(1),
+		"zipCode":   z.String().Required().Min(1),
+		"country":   z.String().Required().Min(1),
 		"website":   z.String().Required().URL(),
-		"createdAt": z.String().Required(),
+		"createdAt": z.String().Required().Min(1),
 	},
 )
 
@@ -81,7 +94,7 @@ func scenarios(v *Input, parallel bool, run register) {
 	run("rules", func() bool { return listOK(rules.Validate(&v.Rules)) })
 	run("create", func() bool { return objectOK(newComplex().Validate(&v.Complex)) })
 	if !parallel {
-		run("flat", func() bool { return len(flat.Validate(&v.Flat)) == 0 })
+		run("flat", func() bool { return len(flat.Validate(&v.Flat)) == 0 && isbnChecksum(v.Flat.Isbn) })
 		data := map[string]any{}
 		if v.Flat != (Flat{}) {
 			raw, err := json.Marshal(v.Flat)
@@ -94,7 +107,7 @@ func scenarios(v *Input, parallel bool, run register) {
 			data["age"] = v.Flat.Age
 		}
 		var dest Flat
-		run("parse", func() bool { return len(flat.Parse(data, &dest)) == 0 })
+		run("parse", func() bool { return len(flat.Parse(data, &dest)) == 0 && isbnChecksum(dest.Isbn) })
 	}
 }
 

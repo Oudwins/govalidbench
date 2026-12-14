@@ -41,6 +41,28 @@ button:disabled { cursor: default; color: var(--muted); border-color: var(--line
 button:enabled:hover, select:hover { border-color: #899791 }
 :focus-visible { outline: 3px solid #316add; outline-offset: 3px }
 .filters { background: white; position: sticky; z-index: 2; top: 0; padding: 13px 0; border-block: 1px solid var(--line); gap: 24px }
+#presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px }
+#presets button { text-align: left; font-weight: 620; padding: 11px 14px }
+#presets span { display: block; color: var(--muted); font-size: 12px; font-weight: 450; margin-top: 3px }
+#presets button[aria-pressed=true] { background: #edf8f4; color: var(--accent); border-color: currentColor }
+#presets button[aria-pressed=true] span { color: inherit }
+.explorer { gap: 20px; flex-wrap: wrap; padding-bottom: 14px }
+.explorer label { cursor: pointer; --series: var(--accent) }
+#support { margin-left: auto; border: none; padding-right: 0; color: var(--accent) }
+#support::after { content: ' ＋' }
+#support[aria-expanded=true]::after { content: ' −' }
+#coverage { padding-bottom: 20px }
+.matrix { margin-top: 14px; overflow: auto; max-height: 440px; border: 1px solid var(--line); border-radius: 10px }
+.matrix table { text-align: center; min-width: 710px; font-size: 12px }
+.matrix :is(th,td) { border-bottom: 1px solid var(--line); padding: 8px; white-space: normal }
+.matrix th { background: white }
+.matrix th:first-child { position: sticky; left: 0; width: 21%; border-right: 1px solid var(--line) }
+.matrix thead th { position: sticky; top: 0; z-index: 1; background: var(--soft); width: auto; border-radius: 0 }
+.matrix thead th:first-child { z-index: 2 }
+.matrix select { display: block; max-width: 100%; margin: 4px auto 0; padding-block: 4px; font-size: 12px; color: var(--ink) }
+.matrix td { color: var(--muted) }
+.matrix .native { background: #edf8f4; color: #10604a }
+.matrix .custom { background: #eff4ff; color: #2b518d }
 #libraries { flex-wrap: wrap; gap: 18px; font-size: 13px }
 #libraries label { gap: 6px; font-weight: 560; cursor: pointer }
 #libraries label:has(input:not(:checked)) { color: var(--muted) }
@@ -55,7 +77,7 @@ input { accent-color: var(--series); cursor: pointer; margin: 0; width: 16px; he
 .controls label, .axes label { color: var(--muted); font-size: 13px }
 #compiler, .controls select, .axes select { color: var(--ink) }
 #description { margin: -5px 0 15px }
-#availability { margin: -6px 0 16px }
+#implementation, #availability { margin: -6px 0 16px }
 #compare .controls[hidden] { display: none }
 #reference { margin-top: 14px }
 table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: right; table-layout: fixed; font-size: 14px }
@@ -69,11 +91,11 @@ thead [aria-sort=ascending] { background: #ecf5f0; box-shadow: inset 0 -2px var(
 [aria-sort=ascending] button::before { content: '↓ '; font-weight: 650 }
 th:first-child { text-align: left; width: 18% }
 thead th:first-child { border-radius: 8px 0 0 8px }
-thead th:last-child { border-radius: 0 8px 8px 0; width: 13% }
+#compare thead th:last-child { border-radius: 0 8px 8px 0; width: 13% }
 .version { width: 16%; text-align: left }
 .version select { padding-block: 5px; max-width: 100%; background-color: transparent }
 tbody tr:hover { background: #fafbfa }
-tbody th::before { content: attr(data-rank); color: var(--muted); font-size: 12px; font-weight: 450; display: inline-block; width: 26px }
+#rows th::before { content: attr(data-rank); color: var(--muted); font-size: 12px; font-weight: 450; display: inline-block; width: 26px }
 tbody a::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--series); margin-right: 9px }
 .result { font-weight: 520 }
 td.active { background: #f5faf7; font-weight: 680 }
@@ -124,6 +146,11 @@ footer { padding: 24px 0 40px; font-size: 13px }
   thead small { display: block }
   .intro { flex-wrap: wrap }
 }
+@media (max-width: 1020px) {
+  #presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px }
+  #presets button { padding: 8px 10px }
+  #presets span { display: none }
+}
 @media (max-width: 870px) {
   nav { gap: 15px }
   nav a:not(.brand, #about, :last-child) { display: none }
@@ -137,10 +164,10 @@ footer { padding: 24px 0 40px; font-size: 13px }
   .reading strong { font-size: 22px }
   #revision { grid-column: span 2 }
   .source { width: 100% }
-  tbody th::before { display: none }
+  #rows th::before { display: none }
   table { font-size: 13px }
   .version select { padding-left: 4px; padding-right: 18px; background-position: right 4px center; font-size: 12px }
-  thead th:last-child { width: 15% }
+  #compare thead th:last-child { width: 15% }
 }
 @media (max-width: 720px) {
   main, nav { width: calc(100% - 32px) }
@@ -156,14 +183,17 @@ footer { padding: 24px 0 40px; font-size: 13px }
   #libraries { font-size: 12px; justify-content: space-between; gap: 6px }
   #libraries label { gap: 4px }
   .controls, .axes { gap: 6px }
+  .explorer label { font-size: 12px; gap: 6px }
+  .explorer { row-gap: 10px }
+  .matrix th:first-child { width: 120px }
   button, select { font-size: 12px; padding: 8px }
   select { padding-right: 24px; background-position: right 7px center }
   .segments button { padding: 6px 10px; font-size: 12px }
-  tr:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr 1.12fr; column-gap: 10px }
+  #compare tr:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr 1.12fr; column-gap: 10px }
   th, td { padding: 8px 4px; border: none }
   thead th { height: auto; font-size: 12px }
-  th:first-child, .version, thead th:last-child { width: auto }
-  thead th:first-child, thead .version, thead th:last-child { display: none }
+  th:first-child, .version, #compare thead th:last-child { width: auto }
+  #compare thead th:first-child, thead .version, #compare thead th:last-child { display: none }
   tbody tr { border-bottom: 1px solid var(--line); padding: 4px 0 10px; align-items: center }
   tbody th { white-space: nowrap }
   tbody th, .version { padding-inline: 0 }
@@ -182,6 +212,8 @@ footer { padding: 24px 0 40px; font-size: 13px }
 @media (max-width: 550px) {
   :root { scroll-padding-top: 155px }
   #measured { order: 1; width: 100% }
+  .explorer label { order: 1; width: 100% }
+  #support { padding-left: 0 }
   .filters .controls, .segments { width: 100% }
   .filters .controls select, .segments button { flex: 1 }
   .filters .controls #schema { flex: 1.55 }

@@ -7,9 +7,10 @@
   ],
   "adapters": [
     {
-      "range": ">=0.0.0-0 <1.0.0-0",
+      "range": "=0.0.0-20200108200545-475eaeb16496",
       "files": [
-        "adapter.go"
+        "adapter.go",
+        "extended.go"
       ],
       "capabilities": [
         "string",
@@ -19,7 +20,53 @@
         "complex",
         "rules",
         "fields",
-        "flat"
+        "position",
+        "collectionMode",
+        "import"
+      ],
+      "unsupported": {
+        "flat": "This revision accepts an empty required name.",
+        "optional": "This revision handles empty strings differently.",
+        "registration": "This revision handles empty strings differently."
+      },
+      "assisted": [
+        "string",
+        "slice",
+        "rules",
+        "position",
+        "collectionMode",
+        "import"
+      ]
+    },
+    {
+      "range": ">=0.0.0-20210307081110-f21760c49a8d <1.0.0-0",
+      "files": [
+        "adapter.go",
+        "extended.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat",
+        "position",
+        "collectionMode",
+        "optional",
+        "registration",
+        "import"
+      ],
+      "assisted": [
+        "string",
+        "slice",
+        "rules",
+        "position",
+        "collectionMode",
+        "registration",
+        "import"
       ]
     }
   ]
