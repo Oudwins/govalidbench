@@ -30,7 +30,7 @@ h2 { font-size: 32px }
 h3 { font-size: 24px }
 p, .source, footer, figcaption, #selection, .inspector label { color: var(--muted) }
 .intro p { font-size: 16px; margin-top: 5px }
-.source { font-size: 13px; gap: 18px; white-space: nowrap }
+.source { flex-wrap: wrap; font-size: 13px; gap: 10px 16px; white-space: nowrap }
 .source a, details a { color: var(--accent); font-weight: 580 }
 button, select { cursor: pointer; color: inherit; font: inherit; background: white; border: 1px solid #d2d9d6; border-radius: 7px; min-width: 0; padding: 8px 12px; line-height: 1.4; font-size: 13px; font-weight: 540 }
 select {
@@ -53,7 +53,7 @@ input { accent-color: var(--series); cursor: pointer; margin: 0; width: 16px; he
 .heading { margin: 36px 0 16px; gap: 14px; flex-wrap: wrap }
 .note, figcaption { font-size: 13px; margin-top: 4px }
 .controls label, .axes label { color: var(--muted); font-size: 13px }
-.controls select, .axes select { color: var(--ink) }
+#compiler, .controls select, .axes select { color: var(--ink) }
 #description { margin: -5px 0 15px }
 #availability { margin: -6px 0 16px }
 #compare .controls[hidden] { display: none }
@@ -91,15 +91,18 @@ svg { display: block }
 #chart svg, figure svg { color: var(--muted) }
 #chart circle { cursor: crosshair }
 #chart .inspected { stroke: var(--ink); stroke-width: 2 }
-.inspector { padding: 24px; background: var(--soft); border-left: 1px solid var(--line); font-size: 13px }
+.inspector { padding: 18px; background: var(--soft); border-left: 1px solid var(--line); font-size: 13px }
 .inspector label { font-weight: 530 }
 .inspector select { width: 100%; margin-top: 6px }
 #revision { margin-top: 8px; font-size: 12px }
-.reading { margin: 28px 0 0; font-weight: 540; white-space: nowrap }
+.reading { margin: 12px 0 0; font-weight: 540; white-space: nowrap }
 .reading strong { color: var(--ink); font-weight: 630; font-size: 30px; letter-spacing: -.04em }
 .reading::before { content: ''; display: inline-block; background: var(--series); width: 10px; height: 10px; border-radius: 50%; margin-right: 5px }
-dl { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; gap: 32px }
+dl { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; gap: 32px }
 dd { font-weight: 600; color: var(--ink); font-size: 15px }
+#by-compiler { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; font-size: 12px }
+#by-compiler div { display: flex; justify-content: space-between; gap: 4px; margin-top: 3px }
+#by-compiler strong { font-weight: 600; color: var(--ink) }
 #axis-note { margin-top: 10px }
 #gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }
 #gallery.expanded { grid-template-columns: minmax(0, 1fr) }
@@ -178,6 +181,7 @@ footer { padding: 24px 0 40px; font-size: 13px }
 }
 @media (max-width: 550px) {
   :root { scroll-padding-top: 155px }
+  #measured { order: 1; width: 100% }
   .filters .controls, .segments { width: 100% }
   .filters .controls select, .segments button { flex: 1 }
   .filters .controls #schema { flex: 1.55 }

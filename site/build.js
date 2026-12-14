@@ -4,7 +4,8 @@ import { build } from 'esbuild'
 const read = file => readFileSync(`site/${file}`, 'utf8')
 const metrics = ['ns/op', 'B/op', 'allocs/op']
 const data = JSON.parse(readFileSync('dist/results.json', 'utf8'))
-const { run, revisions, workloads, zod } = data
+const { compilers, workloads, zod } = data
+const revisions = compilers.flatMap(c => c.revisions)
 
 function summarize(values) {
   values.sort((a, b) => a - b)
@@ -24,7 +25,7 @@ for (const r of [...revisions, zod]) {
 
 const bundle = await build({
   entryPoints: ['site/page.js'], bundle: true, minify: true, write: false,
-  define: { DATA: JSON.stringify({ run, revisions, metrics, workloads, zod }) },
+  define: { DATA: JSON.stringify({ ...data, metrics }) },
 })
 const fonts = ['inter', 'newsreader'].map(name => {
   const dir = `node_modules/@fontsource-variable/${name}`
@@ -36,4 +37,4 @@ const html = read('index.html')
   .replace('/* styles */', () => [...fonts, read('style.css')].join('\n'))
   .replace('/* script */', () => bundle.outputFiles[0].text)
 writeFileSync('dist/index.html', html)
-console.log(`Built ${revisions.length} Go revisions and Zod, ${workloads.length} workloads, ${count} samples`)
+console.log(`Built ${compilers.length} Go compilers and Zod, ${workloads.length} workloads, ${count} samples`)

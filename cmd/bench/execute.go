@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"go/version"
 	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -24,6 +26,17 @@ func invoke(cmd *exec.Cmd) ([]byte, error) {
 	return out, nil
 }
 
+func goCommand(dir, compiler string, args ...string) *exec.Cmd {
+	cmd := exec.Command("go", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOTOOLCHAIN="+compiler)
+	return cmd
+}
+
+// Only a Go module minimum is an unsupported combination. All other
+// failures (including toolchain download failures) must remain visible.
+var requiresGo = regexp.MustCompile(`requires go >= ([0-9.]+) \(running go `)
+
 func (j *job) prepare(root string, s suite) error {
 	fmt.Println("Preparing", j.Library, j.Version)
 	if j.js() {
@@ -39,27 +52,12 @@ func (j *job) prepare(root string, s suite) error {
 			return err
 		}
 	}
-	mod := fmt.Sprintf("module stringcheck\n\ngo 1.26.0\n\nrequire %s %s\n", j.Module, j.Version)
+	mod := fmt.Sprintf("module stringcheck\n\ngo %s.0\n\nrequire %s %s\n", strings.TrimPrefix(version.Lang(j.Environment.Go), "go"), j.Module, j.Version)
 	if err := os.WriteFile(filepath.Join(j.dir, "go.mod"), []byte(mod), 0644); err != nil {
 		return err
 	}
-	goCmd := func(args ...string) ([]byte, error) {
-		cmd := exec.Command("go", args...)
-		cmd.Dir = j.dir
-		cmd.Env = append(os.Environ(), "GOWORK=off", "GOTOOLCHAIN=local")
-		return invoke(cmd)
-	}
-	if _, err := goCmd("test", "-c", "-mod=mod", "-o", "suite.test"); err != nil {
-		return err
-	}
-	version, err := goCmd("env", "GOVERSION")
-	if err != nil {
-		return err
-	}
-	if strings.TrimSpace(string(version)) != j.Environment.Go {
-		return fmt.Errorf("runner uses %s but go command uses %s", j.Environment.Go, version)
-	}
-	meta, err := goCmd("list", "-m", "-json", j.Module)
+	goCmd := func(args ...string) ([]byte, error) { return invoke(goCommand(j.dir, j.Environment.Go, args...)) }
+	meta, err := goCmd("list", "-m", "-mod=mod", "-json", j.Module)
 	if err != nil {
 		return err
 	}
@@ -74,6 +72,16 @@ func (j *job) prepare(root string, s suite) error {
 		return fmt.Errorf("invalid module resolution: %s", meta)
 	}
 	j.Revision = revision.Time.UTC().Format(time.DateOnly)
+	if _, err := goCmd("test", "-c", "-mod=mod", "-o", "suite.test"); err != nil {
+		match := requiresGo.FindStringSubmatch(err.Error())
+		if match == nil || version.Compare("go"+match[1], j.Environment.Go) <= 0 {
+			return err
+		}
+		j.RequiresGo = "go" + match[1]
+		j.Results = nil
+		fmt.Printf("Skipping %s %s (requires %s)\n", j.Library, j.Version, j.RequiresGo)
+		return save(j.path, j.cache)
+	}
 	// Check each selected outcome once before the timing phase.
 	results, err := j.goBench(".", "1x", 1, 1)
 	if err != nil {
@@ -143,6 +151,9 @@ func (j *job) zod(s suite, check bool) (map[string][]sample, error) {
 }
 
 func (j *job) measure(s suite) error {
+	if j.RequiresGo != "" {
+		return nil
+	}
 	fmt.Printf("Measuring %s %s (%d workloads)\n", j.Library, j.Version, len(j.pending))
 	results := map[string][]sample{}
 	if j.js() {

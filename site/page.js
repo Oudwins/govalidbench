@@ -1,12 +1,14 @@
 import * as Plot from '@observablehq/plot'
 import { drawGallery, scaleLabel, valueAxis } from './graphs.js'
 
-const { run, revisions, metrics, workloads, zod } = DATA
+const { run, compilers, metrics, workloads, zod } = DATA
+const goLabel = go => go.replace(/^go/, 'Go ')
 const get = id => document.getElementById(id)
 const format = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 const date = value => new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const names = { zog: 'Zog', parse: 'Zog Parse', validator: 'validator', ozzo: 'Ozzo', govalidator: 'govalidator' }
 const colors = { zog: '#3262da', parse: '#b03165', validator: '#008369', ozzo: '#da651d', govalidator: '#8e51c7' }
+const compiler = get('compiler')
 const schema = get('schema')
 const errors = get('errors')
 const mode = get('mode')
@@ -68,14 +70,24 @@ schema.onchange = updateInputs
 updateInputs()
 
 // Show Parse alongside Validate on the same flat-form inputs.
-const series = Object.groupBy(revisions, r => r.library)
-const libraryCount = Object.keys(series).length
 const parseKeys = workloads.filter(w => w.scenario === 'parse')
 const forFlatForm = data => Object.fromEntries(parseKeys.map(w => [w.key.replace('/parse/', '/flat/'), data[w.key]]))
-series.parse = series.zog.map(r => ({
-  ...r, library: 'parse', results: forFlatForm(r.results), measured: forFlatForm(r.measured),
-}))
-const rows = Object.entries(series).map(([key, releases]) => {
+const series = {}
+for (const { go, revisions } of compilers) {
+  compiler.add(new Option(goLabel(go), go))
+  const groups = Object.groupBy(revisions, r => r.library)
+  groups.parse = groups.zog.map(r => ({
+    ...r, library: 'parse', results: forFlatForm(r.results), measured: forFlatForm(r.measured),
+  }))
+  for (const [key, releases] of Object.entries(groups)) {
+    const versions = series[key] ??= new Map()
+    for (const r of releases) {
+      if (!versions.has(r.version)) versions.set(r.version, { version: r.version, revision: r.revision, byGo: {} })
+      versions.get(r.version).byGo[go] = r
+    }
+  }
+}
+const rows = Object.entries(series).map(([key, versions]) => {
   const name = names[key] ?? key
   const toggle = document.createElement('label')
   const checkbox = document.createElement('input')
@@ -93,7 +105,7 @@ const rows = Object.entries(series).map(([key, releases]) => {
   row.style.setProperty('--series', colors[key])
   link.textContent = name
   select.ariaLabel = `${name} version`
-  releases.sort((a, b) => b.revision.localeCompare(a.revision))
+  const releases = [...versions.values()].sort((a, b) => b.revision.localeCompare(a.revision))
   for (const [back, release] of releases.entries()) {
     const label = release.version.startsWith('v0.0.0-') ? release.version.split('-').at(-1).slice(0, 8) : release.version
     const option = new Option(label, release.version)
@@ -103,13 +115,13 @@ const rows = Object.entries(series).map(([key, releases]) => {
   }
   select.selectedIndex = 0
   get('rows').append(row)
-  const item = { key, checkbox, toggle, row, link, select, option, releases, preferred: 0 }
+  const item = { key, checkbox, toggle, row, link, select, option, versions: releases, preferred: 0 }
   select.onchange = () => { item.preferred = select.selectedIndex }
   return item
 })
 const color = { domain: Object.values(names), range: Object.values(colors) }
 
-function drawHistory(points, metricName) {
+function drawHistory(points, metricName, key) {
   const byDate = axis.value === 'date'
   const x = byDate ? 'date' : 'back'
   const width = chart.clientWidth
@@ -117,7 +129,7 @@ function drawHistory(points, metricName) {
   const selected = points.filter(p => p.selected)
   const y = valueAxis(points.flatMap(p => p.samples), scale.value, 8)
   get('period').textContent = `Median ${metricName} (${unit}) · Lower is better · ${scaleLabel[y.type]}`
-  get('axis-note').textContent = `${byDate ? 'Dates refer to module revisions.' : '0 is the newest measured version of each library.'} Rings mark compared versions. Whiskers show the sample range.`
+  get('axis-note').textContent = `${byDate ? 'Dates refer to module revisions.' : '0 is the newest listed version of each library.'} Rings mark compared versions. Whiskers show the sample range.`
   const oldest = Math.max(...points.map(p => p.back))
   const order = Array.from({ length: oldest + 1 }, (_, i) => oldest - i)
   const stride = Math.max(1, Math.ceil(order.length * 26 / (width - 72)))
@@ -150,6 +162,17 @@ function drawHistory(points, metricName) {
     get('unit').textContent = unit
     get('min').textContent = format(p.min)
     get('max').textContent = format(p.max)
+    const comparison = get('by-compiler')
+    comparison.hidden = compilers.length === 1
+    comparison.replaceChildren(`Same release · Median ${unit}`)
+    for (const [go, release] of Object.entries(p.byGo)) {
+      const row = document.createElement('div')
+      const value = document.createElement('strong')
+      const result = release.results[key]?.[unit]
+      value.textContent = result ? format(result.median) : release.requiresGo ? `Requires ${goLabel(release.requiresGo)}` : 'Unsupported'
+      row.append(goLabel(go), value)
+      comparison.append(row)
+    }
   }
   for (const [index, dot] of dots.entries()) {
     dot.setAttribute('tabindex', '0')
@@ -169,7 +192,7 @@ function render() {
   const available = rows.filter(item => {
     const { key, releases, select, preferred } = item
     const first = releases.findIndex(r => r.results[workload.key])
-    if (first < 0) {
+    if (first < 0 && releases.some(r => !r.requiresGo)) {
       if (key !== 'parse' || workload.scenario === 'flat') unsupported.push(names[key] ?? key)
       return false
     }
@@ -177,9 +200,15 @@ function render() {
     for (const r of releases) {
       const option = select.options[r.back]
       option.disabled = !r.results[workload.key]
-      option.text = option.disabled ? `${r.label} · Unsupported` : r.label
-      if (option.disabled) missing.push(r.label)
+      if (r.requiresGo) {
+        option.text = `${r.label} · Requires ${goLabel(r.requiresGo)}`
+        if (key !== 'parse') unsupported.push(`${r.name} ${r.label} requires ${goLabel(r.requiresGo)}`)
+      } else {
+        option.text = option.disabled ? `${r.label} · Unsupported` : r.label
+        if (option.disabled) missing.push(r.label)
+      }
     }
+    if (first < 0) return false
     if (missing.length) unsupported.push(`${names[key] ?? key} (${missing.join(', ')})`)
     select.selectedIndex = select.options[preferred].disabled ? first : preferred
     item.link.href = `https://pkg.go.dev/${releases[select.selectedIndex].module}`
@@ -187,7 +216,7 @@ function render() {
     return true
   })
   get('availability').hidden = !unsupported.length
-  get('availability').textContent = `Unsupported for this workload · ${unsupported.join(', ')}`
+  get('availability').textContent = `Unavailable · ${unsupported.join(', ')}`
   if (available.length && !available.some(r => r.checkbox.checked)) available[0].checkbox.checked = true
   const visible = available.filter(r => r.checkbox.checked)
   for (const row of rows) {
@@ -247,7 +276,7 @@ function render() {
   if (focused !== document.activeElement) focused.focus({ preventScroll: true })
   get('comparison').textContent = `Ranked by median ${metricName} · Lower is better${base.median ? '' : ' · No ratios for a zero baseline'}`
   get('latest').disabled = available.every(row => row.select.selectedIndex === row.latest)
-  drawHistory(points, metricName)
+  drawHistory(points, metricName, workload.key)
   drawGallery({ gallery, view, points, chosen, workloads, workload, unit, color, format, errorLabel, mode: galleryScale.value })
 }
 
@@ -261,11 +290,19 @@ get('about').onclick = event => {
   get('method').scrollIntoView()
   get('method').querySelector('summary').focus()
 }
-get('scope').textContent = `Compare ${revisions.length} versions of ${libraryCount} Go libraries on shared workloads.`
-const dates = [...new Set([...revisions, zod].flatMap(r => Object.values(r.measured)))].sort()
-get('measured').textContent = dates.length === 1 ? `Measured ${date(dates[0])}` : `Last measured ${date(dates.at(-1))}`
-get('sample-count').textContent = `Median of ${run.samples} samples`
-get('environment').textContent = `${run.go} on ${run.goos}/${run.goarch}, ${run.cpu}. ${run.workers === 1 ? 'Versions ran one at a time.' : `Up to ${run.workers} versions ran concurrently.`} GOMAXPROCS=${run.gomaxprocs.serial} for serial and ${run.gomaxprocs.parallel} for parallel runs. Node.js ${run.node} for Zod. Each input has ${run.samples} samples targeting ${run.durationMs} ms each.`
+let dates
+function updateCompiler() {
+  for (const row of rows) row.releases = row.versions.map(v => ({ ...v, ...v.byGo[compiler.value] }))
+  const revisions = compilers[compiler.selectedIndex].revisions.filter(r => !r.requiresGo)
+  const libraryCount = new Set(revisions.map(r => r.library)).size
+  get('scope').textContent = `Compare ${revisions.length} versions of ${libraryCount} Go libraries on shared workloads.`
+  dates = [...new Set(revisions.flatMap(r => Object.values(r.measured)))].sort()
+  get('measured').textContent = dates.length ? `${dates.length > 1 ? 'Last measured' : 'Measured'} ${date(dates.at(-1))}` : ''
+  get('sample-count').textContent = `${goLabel(compiler.value)} · ${run.samples} samples`
+  get('environment').textContent = `${goLabel(compiler.value)} on ${run.goos}/${run.goarch}, ${run.cpu}. ${run.workers === 1 ? 'Versions ran one at a time.' : `Up to ${run.workers} versions ran concurrently.`} GOMAXPROCS=${run.gomaxprocs.serial} for serial and ${run.gomaxprocs.parallel} for parallel runs. Node.js ${run.node} for Zod. Each input has ${run.samples} samples targeting ${run.durationMs} ms each.`
+}
+compiler.onchange = updateCompiler
+updateCompiler()
 document.addEventListener('change', event => {
   if (event.target !== inspector) render()
 })

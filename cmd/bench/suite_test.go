@@ -51,3 +51,27 @@ func TestCacheScope(t *testing.T) {
 		}
 	}
 }
+
+func TestCompilerRequirementCache(t *testing.T) {
+	path := t.TempDir() + "/release.json"
+	r := release{Library: "validator", Module: "example.com/validator", Version: "v1.0.0"}
+	env := environment{Go: "go1.24.13"}
+	saved := cache{release: r, Environment: env}
+	saved.Revision, saved.RequiresGo = "2026-10-29", "go1.26.0"
+	if err := save(path, saved); err != nil {
+		t.Fatal(err)
+	}
+	for _, refresh := range []bool{false, true} {
+		j := job{path: path, cache: cache{release: r, Environment: env}, adapter: adapter{Capabilities: []string{"string"}}}
+		w := workload{Scenario: "string", Key: "serial/string/valid", Mode: "serial"}
+		if err := j.plan(suite{}, inputs{}, []workload{w}, options{refresh: refresh}); err != nil {
+			t.Fatal(err)
+		}
+		if refresh && (len(j.pending) != 1 || j.RequiresGo != "") {
+			t.Fatal("refresh should retry the unsupported release")
+		}
+		if !refresh && (len(j.pending) != 0 || j.RequiresGo != saved.RequiresGo) {
+			t.Fatal("a cached compiler requirement should skip measurement")
+		}
+	}
+}

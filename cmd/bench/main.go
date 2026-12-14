@@ -5,22 +5,26 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/version"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 )
 
 type options struct {
-	library, version, workload, export string
-	refresh, local                     bool
-	workers, builders                  int
+	library, version, workload, export, compiler string
+	refresh, local                               bool
+	workers, builders                            int
 }
 
 func main() {
 	var o options
+	flag.StringVar(&o.compiler, "go", "", "exact benchmark compiler, e.g. 1.24.13 (defaults to the runner's Go version)")
 	flag.StringVar(&o.library, "library", "", "one library, e.g. zog")
 	flag.StringVar(&o.version, "version", "", "one configured version, e.g. v0.24.0")
 	flag.StringVar(&o.workload, "workload", "", "scenario name or exact workload key")
@@ -32,7 +36,7 @@ func main() {
 	flag.Parse()
 	filtered := o.library != "" || o.version != "" || o.workload != "" || o.refresh
 	if flag.NArg() != 0 || o.workers < 1 || o.builders < 1 || (o.local && o.export == "") ||
-		(o.export != "" && (filtered || (!o.local && o.workers != 1))) {
+		(o.export != "" && (filtered || (!o.local && (o.workers != 1 || o.compiler != "")))) {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -95,12 +99,16 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 			if err != nil {
 				return nil, nil, err
 			}
-			path := filepath.Join("benchmarks/results", digest(env), name, v+".json")
+			target := env
+			if name == "zod" {
+				target.Go = ""
+			}
+			path := filepath.Join("benchmarks/results", digest(target), name, v+".json")
 			if seen[path] {
 				return nil, nil, fmt.Errorf("duplicate revision %s %s", name, v)
 			}
 			seen[path] = true
-			j := &job{adapter: a, files: files, path: path, cache: cache{release: release{Library: name, Module: a.Module, Version: v}, Environment: env}}
+			j := &job{adapter: a, files: files, path: path, cache: cache{release: release{Library: name, Module: a.Module, Version: v}, Environment: target}}
 			if !slices.ContainsFunc(workloads, func(w workload) bool {
 				return j.supports(w) && o.matches(w)
 			}) {
@@ -118,6 +126,17 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 	return workloads, jobs, nil
 }
 
+func compilerName(requested string) (string, error) {
+	if requested == "" {
+		requested = runtime.Version()
+	}
+	name := "go" + strings.TrimPrefix(requested, "go")
+	if !regexp.MustCompile(`^go1\.[0-9]+\.[0-9]+$`).MatchString(name) || !version.IsValid(name) || version.Compare(name, "go1.24.0") < 0 {
+		return "", fmt.Errorf("expected an exact Go release at least 1.24.0 (benchmark harness uses testing.B.Loop), got %q", requested)
+	}
+	return name, nil
+}
+
 func run(o options) error {
 	var s suite
 	if err := load("benchmarks/suite.json", &s); err != nil {
@@ -126,27 +145,32 @@ func run(o options) error {
 	if s.Samples < 1 || s.Duration < 1 || s.CPUs["serial"] != 1 || s.CPUs["parallel"] < 2 {
 		return errors.New("invalid sample count, duration or processor settings")
 	}
-	var env environment
 	if o.export != "" && !o.local {
-		if err := load("benchmarks/published.json", &env); err != nil {
+		var published publication
+		if err := load("benchmarks/published.json", &published); err != nil {
 			return err
 		}
-	} else {
-		meta, err := exec.Command("node", "-p", "JSON.stringify({cpu: require('node:os').cpus()[0].model.trim(), node: process.version})").Output()
-		if err != nil {
-			return err
-		}
-		if err := json.Unmarshal(meta, &env); err != nil {
-			return err
-		}
-		env.Go, env.OS, env.Arch, env.Workers = runtime.Version(), runtime.GOOS, runtime.GOARCH, o.workers
+		return export(o.export, s, published)
 	}
-	workloads, jobs, err := plan(s, env, o)
+	var env environment
+	meta, err := exec.Command("node", "-p", "JSON.stringify({cpu: require('node:os').cpus()[0].model.trim(), node: process.version})").Output()
 	if err != nil {
 		return err
 	}
+	if err := json.Unmarshal(meta, &env); err != nil {
+		return err
+	}
+	env.Go, err = compilerName(o.compiler)
+	if err != nil {
+		return err
+	}
+	env.OS, env.Arch, env.Workers = runtime.GOOS, runtime.GOARCH, o.workers
 	if o.export != "" {
-		return export(o.export, s, env, workloads, jobs)
+		return export(o.export, s, publication{env.machine, []string{env.Go}})
+	}
+	_, jobs, err := plan(s, env, o)
+	if err != nil {
+		return err
 	}
 	fmt.Printf("Environment %s (%s, %s, %d timing workers)\n", digest(env), env.CPU, env.Go, o.workers)
 	var queue []*job
@@ -164,6 +188,16 @@ func run(o options) error {
 		return err
 	}
 	defer os.RemoveAll(root)
+	if slices.ContainsFunc(queue, func(j *job) bool { return !j.js() }) {
+		// Resolve the exact compiler once, outside the runner's own Go module.
+		actual, err := invoke(goCommand(root, env.Go, "env", "GOVERSION"))
+		if err != nil {
+			return err
+		}
+		if strings.TrimSpace(string(actual)) != env.Go {
+			return fmt.Errorf("requested %s, resolved %s", env.Go, actual)
+		}
+	}
 	// Finish all compilation and preflight checks before starting any timing.
 	ready, prepErr := parallel(queue, o.builders, func(j *job) error { return j.prepare(root, s) })
 	_, measureErr := parallel(ready, o.workers, func(j *job) error { return j.measure(s) })

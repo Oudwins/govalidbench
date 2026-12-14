@@ -3,12 +3,18 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"go/version"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 type environment struct {
-	Go      string `json:"go"`
+	Go string `json:"go"`
+	machine
+}
+
+type machine struct {
 	OS      string `json:"goos"`
 	Arch    string `json:"goarch"`
 	CPU     string `json:"cpu"`
@@ -45,10 +51,11 @@ func (e entry) valid(count int, js bool) bool {
 }
 
 type release struct {
-	Library  string `json:"library"`
-	Module   string `json:"module,omitempty"`
-	Version  string `json:"version"`
-	Revision string `json:"revision,omitempty"`
+	Library    string `json:"library"`
+	Module     string `json:"module,omitempty"`
+	Version    string `json:"version"`
+	Revision   string `json:"revision,omitempty"`
+	RequiresGo string `json:"requiresGo,omitempty"`
 }
 
 type cache struct {
@@ -76,7 +83,12 @@ func (j *job) plan(s suite, data inputs, workloads []workload, o options) error 
 			return fmt.Errorf("cache identity mismatch in %s", j.path)
 		}
 		if saved.Module == j.Module && (j.js() || saved.Revision != "") {
-			j.cache = saved
+			if saved.RequiresGo == "" {
+				j.cache = saved
+			} else if !o.refresh && !j.js() && version.Compare(saved.RequiresGo, j.Environment.Go) > 0 {
+				j.cache = saved
+				return nil
+			}
 		}
 	} else if !os.IsNotExist(err) {
 		return err
@@ -132,30 +144,60 @@ type revision struct {
 	Results      map[string][]sample `json:"results"`
 }
 
-func export(path string, s suite, env environment, workloads []workload, jobs []*job) error {
-	var revisions []revision
+type publication struct {
+	machine
+	Compilers []string `json:"compilers"`
+}
+
+type compilerResults struct {
+	Go        string     `json:"go"`
+	Revisions []revision `json:"revisions"`
+}
+
+func export(path string, s suite, published publication) error {
+	if len(published.Compilers) == 0 {
+		return fmt.Errorf("no Go compilers configured")
+	}
+	var workloads []workload
 	var zod revision
-	for _, j := range jobs {
-		if len(j.pending) > 0 {
-			return fmt.Errorf("%s %s: missing or outdated %s, run npm run measure", j.Library, j.Version, j.pending[0].Key)
+	var compilers []compilerResults
+	for i, name := range published.Compilers {
+		goName, err := compilerName(name)
+		if err != nil || goName != name || slices.Contains(published.Compilers[:i], name) {
+			return fmt.Errorf("invalid or duplicate compiler %q in published.json", name)
 		}
-		r := revision{j.release, j.adapter.Capabilities, map[string]string{}, map[string][]sample{}}
-		for key := range j.fingerprints {
-			e := j.Results[key]
-			r.Results[key] = e.Samples
-			r.Measured[key] = e.Measured
+		cases, jobs, err := plan(s, environment{name, published.machine}, options{})
+		if err != nil {
+			return err
 		}
-		if j.js() {
-			zod = r
-		} else {
-			revisions = append(revisions, r)
+		workloads = cases
+		var revisions []revision
+		for _, j := range jobs {
+			if len(j.pending) > 0 {
+				return fmt.Errorf("%s %s: missing or outdated %s, run npm run measure -- --go %s", j.Library, j.Version, j.pending[0].Key, name)
+			}
+			r := revision{j.release, j.adapter.Capabilities, map[string]string{}, map[string][]sample{}}
+			if j.RequiresGo != "" {
+				r.Capabilities = []string{}
+			}
+			for key := range j.fingerprints {
+				e := j.Results[key]
+				r.Results[key] = e.Samples
+				r.Measured[key] = e.Measured
+			}
+			if j.js() {
+				zod = r
+			} else {
+				revisions = append(revisions, r)
+			}
 		}
+		compilers = append(compilers, compilerResults{name, revisions})
 	}
 	run := struct {
-		environment
+		machine
 		Samples  int            `json:"samples"`
 		Duration int            `json:"durationMs"`
 		CPUs     map[string]int `json:"gomaxprocs"`
-	}{env, s.Samples, s.Duration, s.CPUs}
-	return save(path, map[string]any{"run": run, "workloads": workloads, "revisions": revisions, "zod": zod})
+	}{published.machine, s.Samples, s.Duration, s.CPUs}
+	return save(path, map[string]any{"run": run, "workloads": workloads, "compilers": compilers, "zod": zod})
 }
