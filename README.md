@@ -10,6 +10,57 @@ Use **Core** for the original shared comparisons, **Extended** for specific vali
 
 Open **Library support** to compare specific revisions. Native means the adapter delegates the checks to the library. Custom means the adapter adds a rule, iterates through records or collects invalid indexes. A missing benchmark describes our coverage. It does not imply that the library lacks the feature.
 
+## Optimize a local Go library
+
+Build the standalone CLI with Go 1.26 or newer. It embeds the same workload inputs and adapters as the site. Local comparisons need Go, Git and tar. Run only against trusted code because the CLI executes the checkout's tests and both revisions' benchmark code.
+
+```sh
+# In GoValidBench
+mkdir -p "$HOME/.local/bin"
+go build -o "$HOME/.local/bin/govalidbench" ./cmd/bench
+export PATH="$HOME/.local/bin:$PATH"
+
+# In the Zog module root, before editing
+govalidbench compare --session experiment --profile quick --json --label original
+# After an edit
+govalidbench compare --session experiment --base HEAD --workload parse,complex --json
+govalidbench compare --session experiment --base HEAD --profile full --label final
+govalidbench history --session experiment --out /tmp/experiment.html
+```
+
+For agent-driven optimization, install [the optimize skill](skills/optimize/SKILL.md) by copying `skills/optimize` into the agent's skills directory. For example, ask “Use $optimize to reduce Zog parsing allocations. Try five changes, preserve the API and report any regressions.”
+
+- The candidate is the module in the current directory, including uncommitted changes. Use `--source /path/to/zog` from elsewhere. The CLI reads the module name from `go.mod` and selects the latest configured adapter. Use `--adapter v0.21.10` for an older API. Both sides need to work with that adapter. Use `--go 1.24.13` to pin the compiler for both.
+- The baseline defaults to HEAD. Use any local Git commit, tag or branch, or pass a previous `candidate` ID as `--base bin:…`. Keep the first candidate ID as the original and advance a separate best ID only after confirmation. Keep source checkpoints separately. A cached binary can be measured again but cannot recover source.
+- The runner extracts the Git tree and writes module replacements in temporary directories. It runs the selected conformance checks on both binaries and `go test -mod=readonly ./...` in the candidate with `GOWORK=off`. Go ignores dependency-level replace directives in the benchmark module. Keep edits paused during each comparison. Run one comparison at a time.
+- Each round remeasures both builds sequentially, alternating which goes first. The CLI stores binaries by content and records each experiment, including failures, under the OS user cache in `govalidbench/<library>`. Keep the same machine, checkout path, compiler, adapter, build settings and CLI for a session. The cache is separate from published measurements. Removing it also removes saved baselines and history. Local reports can include compiler errors and test output.
+
+| Profile | Default selection | Samples per side and target length |
+| --- | --- | --- |
+| quick | Successful string, 10 fields with 0 or 5 errors, valid and invalid nested struct and parsing where supported | 7 × 15 ms |
+| standard (default) | Quick plus flat forms, registration, checkout, coercion, single and mixed structs and 10% invalid bulk import | 8 × 35 ms |
+| full | All supported workloads | Suite settings, currently 10 × 50 ms |
+| custom | Requires explicit workloads | Suite settings |
+
+`--workload` replaces the profile selection and keeps its timing settings. Use comma-separated scenarios or exact keys such as `serial/parse/valid,parallel/complex/invalid`. Scenario names include serial and parallel when available.
+
+### Interpreting results
+
+`--json` emits a single report. Each result compares medians for one workload and metric. Negative `delta_pct` is better. A change from zero to nonzero produces null. The summary gives the percent change in the sum of medians for each metric, equivalent to one operation per selected workload. Large batches can dominate these totals. The verdict uses individual comparisons.
+
+The runner uses the Mann–Whitney U test from Go's benchstat tooling. A change must exceed `--tolerance` (default 3 percent) with p below 0.05 divided by the number of comparisons. A new nonzero median allocation count from zero always counts as a regression. Identical binaries are inconclusive. A regression overrides improvements. Without either, the verdict is inconclusive. Confirm quick results with longer runs and check the target metric before accepting any change. The CLI exits successfully for completed comparisons, including regressions. Build, test and measurement failures exit nonzero with a failed verdict.
+
+### Profiling and history
+
+```sh
+govalidbench profile --workload parse --cpu
+govalidbench profile --workload serial/complex/valid --memory
+```
+
+Run the printed `go tool pprof` command to inspect hotspots. Profiling measures the current checkout for one second per input. A scenario selects serial inputs. Use an exact key for a parallel case. Profiles default to the local binary cache. Set `--out` for a specific file.
+
+Open the HTML from `history` locally to compare medians by workload and metric, highlight an experiment and inspect the log. Each delta uses that experiment's own baseline. The first baseline shown is the first one measured for the selected workload.
+
 ## Build the website
 
 Use Go 1.26 or newer for the runner and Node 24. Run `npm ci` and `npm run build`, then open `dist/index.html`. The build reads the environment in [published.json](benchmarks/published.json), verifies the cached workloads for every listed compiler, and merges them into `dist/results.json`. GitHub Actions runs Go tests and adapter conformance checks and builds the site on PRs. It publishes on pushes to `master`. CI does no performance measurements.

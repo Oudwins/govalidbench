@@ -33,6 +33,22 @@ func goCommand(dir, compiler string, args ...string) *exec.Cmd {
 	return cmd
 }
 
+func (j *job) writeModule() error {
+	if err := os.MkdirAll(j.dir, 0755); err != nil {
+		return err
+	}
+	for name, src := range j.files {
+		if err := os.WriteFile(filepath.Join(j.dir, name), src, 0644); err != nil {
+			return err
+		}
+	}
+	mod := fmt.Sprintf("module stringcheck\n\ngo %s.0\n\nrequire %s %s\n", strings.TrimPrefix(version.Lang(j.Environment.Go), "go"), j.Module, j.Version)
+	if err := os.WriteFile(filepath.Join(j.dir, "go.mod"), []byte(mod), 0644); err != nil {
+		return err
+	}
+	return nil
+}
+
 // Only a Go module minimum is an unsupported combination. All other
 // failures (including toolchain download failures) must remain visible.
 var requiresGo = regexp.MustCompile(`requires go >= ([0-9.]+) \(running go `)
@@ -44,16 +60,7 @@ func (j *job) prepare(root string, s suite, checkOnly bool) error {
 		return err
 	}
 	j.dir = filepath.Join(root, j.Library, j.Version)
-	if err := os.MkdirAll(j.dir, 0755); err != nil {
-		return err
-	}
-	for name, src := range j.files {
-		if err := os.WriteFile(filepath.Join(j.dir, name), src, 0644); err != nil {
-			return err
-		}
-	}
-	mod := fmt.Sprintf("module stringcheck\n\ngo %s.0\n\nrequire %s %s\n", strings.TrimPrefix(version.Lang(j.Environment.Go), "go"), j.Module, j.Version)
-	if err := os.WriteFile(filepath.Join(j.dir, "go.mod"), []byte(mod), 0644); err != nil {
+	if err := j.writeModule(); err != nil {
 		return err
 	}
 	goCmd := func(args ...string) ([]byte, error) { return invoke(goCommand(j.dir, j.Environment.Go, args...)) }
@@ -85,7 +92,10 @@ func (j *job) prepare(root string, s suite, checkOnly bool) error {
 		}
 		return save(j.path, j.cache)
 	}
-	// Check each selected outcome once before the timing phase.
+	return j.preflight()
+}
+
+func (j *job) preflight() error {
 	results, err := j.goBench(".", "1x", 1, 1)
 	if err != nil {
 		return err
@@ -98,7 +108,7 @@ func (j *job) prepare(root string, s suite, checkOnly bool) error {
 	return nil
 }
 
-func (j *job) goBench(pattern, duration string, cpu, count int) (map[string][]sample, error) {
+func (j *job) goBench(pattern, duration string, cpu, count int, flags ...string) (map[string][]sample, error) {
 	keys := make([]string, len(j.pending))
 	var extended []string
 	for i, w := range j.pending {
@@ -113,6 +123,7 @@ func (j *job) goBench(pattern, duration string, cpu, count int) (map[string][]sa
 	}
 	cmd := exec.Command(filepath.Join(j.dir, "suite.test"), "-test.run="+tests, "-test.bench="+pattern, "-test.benchmem",
 		"-test.benchtime="+duration, fmt.Sprintf("-test.count=%d", count), fmt.Sprintf("-test.cpu=%d", cpu))
+	cmd.Args = append(cmd.Args, flags...)
 	cmd.Dir = j.dir
 	cmd.Env = append(os.Environ(), "BENCH_KEYS="+strings.Join(keys, ","), "BENCH_EXTENDED="+strings.Join(extended, ","))
 	out, err := invoke(cmd)
@@ -177,19 +188,10 @@ func (j *job) measure(s suite) error {
 			return err
 		}
 	} else {
-		for _, mode := range []string{"serial", "parallel"} {
-			if !slices.ContainsFunc(j.pending, func(w workload) bool { return w.Mode == mode }) {
-				continue
-			}
-			pattern := "^BenchmarkParallel$"
-			if mode == "serial" {
-				pattern = "^Benchmark(Serial|Extended)$"
-			}
-			rows, err := j.goBench(pattern, fmt.Sprintf("%dms", s.Duration), s.CPUs[mode], s.Samples)
-			if err != nil {
-				return err
-			}
-			maps.Copy(results, rows)
+		var err error
+		results, err = j.timeGo(s)
+		if err != nil {
+			return err
 		}
 	}
 	if j.Results == nil {
@@ -209,4 +211,24 @@ func (j *job) measure(s suite) error {
 		j.Results[w.Key] = e
 	}
 	return save(j.path, j.cache)
+}
+
+func (j *job) timeGo(s suite, flags ...string) (map[string][]sample, error) {
+	results := map[string][]sample{}
+	for _, mode := range []string{"serial", "parallel"} {
+		if !slices.ContainsFunc(j.pending, func(w workload) bool { return w.Mode == mode }) {
+			continue
+		}
+		pattern := "^BenchmarkParallel$"
+		if mode == "serial" {
+			pattern = "^Benchmark(Serial|Extended)$"
+		}
+		rows, err := j.goBench(pattern, fmt.Sprintf("%dms", s.Duration), s.CPUs[mode], s.Samples, flags...)
+		if err != nil {
+			return nil, err
+		}
+		maps.Copy(results, rows)
+	}
+
+	return results, nil
 }
