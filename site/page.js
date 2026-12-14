@@ -66,8 +66,31 @@ function inputLabel({ scenario, input }) {
   return input[0].toUpperCase() + input.slice(1)
 }
 
-function updateWorkloads() {
-  const previous = schema.value || '10'
+const presets = [
+  ['Standard', 'serial/fields=10/errors=0'],
+  ['Error handling', 'serial/fields=10/errors=5'],
+  ['Complex validation', 'serial/complex/valid'],
+  ['Real-world', 'serial/registration/valid'],
+  ['High volume', 'serial/import/10'],
+].map(([name, key]) => {
+  const workload = workloads.find(w => w.key === key)
+  const button = document.createElement('button')
+  const detail = document.createElement('span')
+  detail.textContent = workload.fields
+    ? `${workload.fields} fields · ${errorLabel(workload.errors)}`
+    : `${scenarios[workload.scenario][0]} · ${inputLabel(workload)}`
+  button.append(name, detail)
+  button.onclick = () => {
+    if (category.value && !groups[category.value].includes(workload.scenario)) category.value = ''
+    updateWorkloads(workload)
+    render()
+  }
+  get('presets').append(button)
+  return { button, workload }
+})
+
+function updateWorkloads(preset) {
+  const previous = schema.value
   const include = key => !shared.checked || libraries.every(row =>
     row.releases.some(r => r.capabilities.includes(key)))
   for (const option of category.options) {
@@ -86,11 +109,13 @@ function updateWorkloads() {
     }
     if (group.children.length) schema.append(group)
   }
-  schema.value = previous
+  schema.value = preset?.fields ?? preset?.scenario ?? previous
   if (schema.selectedIndex < 0) schema.selectedIndex = 0
-  if (previous !== schema.value || !errors.options.length) updateInputs()
+  if (preset) mode.value = preset.mode
+  if (preset || previous !== schema.value) updateInputs()
+  if (preset) errors.value = preset.errors ?? preset.input
 }
-category.onchange = shared.onchange = updateWorkloads
+category.onchange = shared.onchange = () => updateWorkloads()
 const buttons = metrics.map((key, i) => {
   const button = document.createElement('button')
   button.textContent = metricLabels[i]
@@ -281,6 +306,7 @@ function drawHistory(points, metricName, key) {
 function render() {
   const workload = workloads.find(w => w.mode === mode.value &&
     String(w.fields ?? w.scenario) === schema.value && String(w.errors ?? w.input) === errors.value)
+  for (const preset of presets) preset.button.setAttribute('aria-pressed', preset.workload === workload)
   const unsupported = []
   const available = rows.filter(item => {
     const { key, releases, select, preferred } = item
@@ -399,7 +425,7 @@ function updateCompiler() {
     const first = row.releases.findIndex(r => !r.requiresGo)
     row.support.selectedIndex = Math.max(0, first)
   }
-  updateWorkloads()
+  updateWorkloads(schema.value ? undefined : presets[0].workload)
   if (!coverage.hidden) drawSupport()
   const revisions = compilers[compiler.selectedIndex].revisions.filter(r => !r.requiresGo)
   const libraryCount = new Set(revisions.map(r => r.library)).size

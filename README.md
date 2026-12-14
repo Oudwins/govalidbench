@@ -4,6 +4,8 @@
 
 The comparison starts with the newest supported release of each library on Go 1.26.10. Choose a Go compiler above the filters to switch every chart. Inspect a point in **Version history** to compare the same library release across compilers. Choose a workload and input, then select versions, a baseline and a metric. The history chart and the other charts follow the library checkboxes. Select **Flat form** to compare Zog Validate and Zog Parse side by side.
 
+**Standard** starts with 10 valid fields. Try **Error handling** for five errors in the same form, **Complex validation** for a nested struct, **Real-world** for registration or **High volume** for a 200-row import with 10% invalid rows. Each preset selects a serial workload. You can then adjust any filter.
+
 Use **Core** for the original shared comparisons, **Extended** for specific validation behaviors, **Specialized** for schema construction and parsing, and **Real-world** for whole requests and batches. **Shared by all libraries** keeps scenarios measured on at least one compatible version of every Go library for the selected compiler. Zod is a separate reference.
 
 Open **Library support** to compare specific revisions. Native means the adapter delegates the checks to the library. Custom means the adapter adds a rule, iterates through records or collects invalid indexes. A missing benchmark describes our coverage. It does not imply that the library lacks the feature.
