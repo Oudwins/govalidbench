@@ -6,8 +6,8 @@ const goLabel = go => go.replace(/^go/, 'Go ')
 const get = id => document.getElementById(id)
 const format = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 const date = value => new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const names = { zog: 'Zog', parse: 'Zog Parse', validator: 'validator', ozzo: 'Ozzo', govalidator: 'govalidator' }
-const colors = { zog: '#3262da', parse: '#b03165', validator: '#008369', ozzo: '#da651d', govalidator: '#8e51c7' }
+const names = { zog: 'Zog', parse: 'Zog Parse', validator: 'validator', valigo: 'valigo', ozzo: 'Ozzo', govalidator: 'govalidator' }
+const colors = { zog: '#3262da', parse: '#b03165', validator: '#008369', valigo: '#d6366f', ozzo: '#da651d', govalidator: '#8e51c7' }
 const compiler = get('compiler')
 const category = get('category')
 const shared = get('shared')
